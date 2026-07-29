@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+appsettings.Development.json
+
+# Node
+node_modules/
+dist/
+*.local
+
+# Local database
+*.db
+*.db-shm
+*.db-wal
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
