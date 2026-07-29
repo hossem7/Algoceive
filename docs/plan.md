@@ -1,0 +1,249 @@
+# algoviz build plan
+
+## Why this exists
+
+LeetCode's interface and the "grind until it clicks" model do not work well
+for everyone. Motivation runs out before the concepts land. The fix is not
+more discipline, it is a better teaching surface: write your solution in C#,
+and get hints beside it that explain the concept with animated visuals rather
+than walls of text. If an explanation does not land, ask for it a different
+way and it gets regenerated.
+
+Two sections. Learn covers DSA concepts by topic. Practice holds the Blind 75,
+grouped by pattern.
+
+## How the animations work
+
+This was the open question at the start, so it is worth stating plainly.
+
+Claude never draws anything. It returns a validated JSON scene trace, and the
+app animates that trace using a small set of hand built React renderers. The
+benefits are concrete: roughly one second to render instead of ten, cheap in
+tokens, visually consistent across all 75 problems, and structurally unable to
+produce a broken frame.
+
+The same scene format is later produced by your own C# code once it runs
+through the tracer, so the animation ends up showing your algorithm rather
+than a canned example.
+
+## Decisions
+
+| Decision | Choice |
+|---|---|
+| Visuals | Scene schema plus about 8 prebuilt renderers |
+| Code execution | Run and Roslyn instrument C# to drive the visuals, phased |
+| Stack | Vite React 19 SPA plus ASP.NET Core 9 API |
+| Repo | hossem7/algoviz, private |
+| Persistence | SQLite with EF Core |
+| UI libraries | Tailwind 4, Motion, Monaco |
+| Deploy | Vercel for the SPA, Fly.io for the API |
+
+## Layout
+
+```
+algoviz/
+  client/                      Vite, React 19, TypeScript
+    src/
+      scenes/                  the visual engine
+        types.ts               Scene and Step discriminated union
+        Player.tsx             play, pause, step, scrub, speed
+        ArrayScene.tsx  SlidingWindowScene.tsx  StackScene.tsx
+        TreeScene.tsx   GraphScene.tsx  LinkedListScene.tsx
+        GridScene.tsx   DPTableScene.tsx
+        index.ts               sceneType to component registry
+      hints/
+        HintPanel.tsx          streamed markdown plus inline scene view
+        useHintStream.ts       SSE consumer
+      editor/EditorPane.tsx    Monaco, C# mode
+      routes/                  /learn/:topic and /problems/:slug
+  server/                      ASP.NET Core 9 minimal API
+    Endpoints/  Health.cs  Hints.cs  Run.cs  Problems.cs
+    Services/   ClaudeClient.cs  SceneValidator.cs
+    Runner/     Instrumentor.cs  Compiler.cs  ProcessHost.cs  TraceMapper.cs
+    Data/       AppDbContext.cs
+  content/
+    problems/*.json            metadata, tests, traceMapping
+    topics/*.mdx               Learn section
+```
+
+The API key can never ship to the browser, so every Claude call goes through
+`POST /api/hint`, which streams SSE back to the client.
+
+## The scene schema
+
+One shape, produced by both Claude and your executed code. This is what makes
+the tracer phase cheap to build.
+
+```jsonc
+{
+  "sceneType": "array",
+  "title": "Two pointers converging",
+  "data": [2, 7, 11, 15],
+  "steps": [
+    {
+      "highlight": [0, 3],
+      "pointers": { "L": 0, "R": 3 },
+      "vars": { "sum": 17 },
+      "caption": "sum = 17 > 9, move R left",
+      "codeLine": 7
+    }
+  ]
+}
+```
+
+Each renderer consumes a sceneType specific steps array. Player owns playback
+for all of them. The codeLine field drives a synchronized highlight in the
+Monaco editor, which is the single most useful feature for a beginner and is
+nearly free once the schema carries it.
+
+Two constraints from the Claude structured output rules shape this design.
+
+First, recursive schemas are not supported. Trees and graphs have to be flat
+node arrays with index references, not nested objects. Build TreeScene and
+GraphScene around adjacency lists from day one, because retrofitting this
+later is painful.
+
+Second, numeric and length constraints such as minimum and maxItems are not
+enforced by the API. SceneValidator range checks indices on the server before
+a scene reaches the client, and clamps rather than throwing.
+
+## Claude integration
+
+Package: `Anthropic`. Model: `claude-opus-5`.
+
+```csharp
+var parameters = new MessageCreateParams
+{
+    Model = "claude-opus-5",
+    MaxTokens = 8000,
+    Thinking = new ThinkingConfigAdaptive(),
+    OutputConfig = new OutputConfig { Effort = Effort.Medium },
+    System = new List<TextBlockParam> {
+        new() { Text = tutorSystemPrompt, CacheControl = new CacheControlEphemeral() }
+    },
+    Tools = [ renderSceneTool ],
+    Messages = conversation,
+};
+
+await foreach (var ev in client.Messages.CreateStreaming(parameters))
+{
+    if (ev.TryPickContentBlockDelta(out var d) && d.Delta.TryPickText(out var t))
+        await sse.SendTextDelta(t.Text);
+}
+```
+
+Why a tool rather than a JSON output format: with a `render_scene` tool the
+prose streams token by token into the hint panel, which feels good, while the
+scene arrives as a separate tool use block. Wrapping everything in one JSON
+object would force the client to render partial JSON. Set `strict: true` on
+the tool so the scene input is schema valid by construction.
+
+Prompt caching is the main cost lever. The system prompt holds the tutor
+persona, the full scene schema documentation, and the renderer catalogue. That
+is a large and byte stable prefix, so mark it with CacheControl and every
+follow up reads it at roughly a tenth of the price. Never interpolate the
+problem title or a timestamp into it, because that invalidates the whole
+prefix. Problem context belongs in the first user turn instead.
+
+Hints come in levels rather than all at once: nudge, approach, pseudocode,
+solution. Each request carries the level plus the current editor buffer, and
+the panel unlocks one level at a time. Asking for a different explanation
+resends the same level with a modifier such as simpler, analogy, more visual,
+or formal, appended as a user turn, so the conversation and the cache both
+stay intact.
+
+## Running and tracing C#
+
+Split into two phases so a working judge lands before the harder tracer work.
+
+Compile and run comes first. Roslyn compiles the user's Solution class in
+memory against a per problem harness that feeds test cases and compares
+output. The assembly is emitted to a stream and executed in a child process
+with a wall clock timeout, an output cap, and a restricted reference set.
+
+Instrumentation comes second. A CSharpSyntaxRewriter injects
+`Tracer.Step(line, snapshot)` at loop body entry and statement boundaries. The
+set of in scope locals comes from `SemanticModel.LookupSymbols(position)` on
+the original tree, filtered to locals and parameters, so each injection site
+knows exactly which variables to snapshot. TraceMapper then turns the raw step
+list into a scene using the problem's traceMapping:
+
+```jsonc
+{ "sceneType": "array", "collection": "nums", "pointers": ["left", "right"] }
+```
+
+That is one small mapping per problem, authored alongside the problem content.
+
+### Security, stated plainly
+
+Executing arbitrary C# is genuinely dangerous, and AssemblyLoadContext is not
+a security boundary. The mitigations are child process isolation, wall clock
+and memory caps through a Windows Job Object, and a Roslyn level rejection of
+`System.IO`, `System.Net`, `System.Diagnostics`, and reflection namespaces.
+
+That combination is adequate for running this locally. It is not adequate for
+a public deployment. If the runner ever becomes publicly reachable it has to
+move into a container with a real syscall boundary.
+
+## Phases
+
+Phase 0, foundations. Done. Node 24 LTS installed, private repo created,
+client and server scaffolded, health endpoint and dev proxy verified end to
+end.
+
+Phase 1, shell with no AI. Content model and the topic groups. Problem page
+with statement, examples, Monaco C# editor, and static test cases. Learn
+section renders MDX. SQLite persists the editor buffer per problem. At this
+point the app is already usable for writing solutions.
+
+Phase 2, the hint engine. This is the actual point of the project. Build
+`/api/hint` with SSE streaming, the cached system prompt, the strict
+`render_scene` tool, and SceneValidator. Build Player, ArrayScene, and
+SlidingWindowScene first, and get one problem looking genuinely good before
+adding the other six renderers. Then hint levels, regeneration, conversation
+persistence, and the synchronized code line highlight.
+
+Phase 3, real execution. Roslyn compile and the child process runner, the per
+problem harness, pass and fail per test case, and failing test context fed
+into hint requests so Claude can see why the code broke.
+
+Phase 4, trace your own code. The syntax rewriter, Tracer, and TraceMapper.
+The animation now shows your algorithm. Add a toggle between your code and the
+reference.
+
+Phase 5, deploy. SPA to Vercel, API to Fly.io using its remote builder so no
+local Docker is needed. API key goes in Fly secrets. Revisit runner sandboxing
+before the API is publicly reachable.
+
+## How to verify each phase
+
+Phase 1: run both servers, navigate every topic, type in the editor, reload,
+and confirm the buffer persists.
+
+Phase 2: request a hint on Two Sum at each of the four levels. Confirm prose
+streams incrementally, the array animation plays, scrubs, and steps, and the
+code line highlight tracks the current step. Check that
+`usage.cache_read_input_tokens` is above zero on the second request. If it is
+zero then something is invalidating the system prefix and the cost model is
+broken. Feed a deliberately malformed scene through SceneValidator and confirm
+it clamps instead of crashing the panel.
+
+Phase 3: submit a known correct and a known wrong solution and verify pass and
+fail per case. Submit `while(true){}` and confirm the timeout kills it. Submit
+code referencing `System.IO.File` and confirm Roslyn rejects it before
+compilation.
+
+Phase 4: trace a two pointer solution and confirm the rendered pointer
+positions match a hand traced run.
+
+Tests: xUnit on SceneValidator, TraceMapper, and Instrumentor. Vitest on the
+scene reducers.
+
+## Still open
+
+Whether the Learn section content is hand written, generated once and
+committed, or generated on demand. Committed is cheaper and reviewable, so
+that is the default unless there is a reason to change.
+
+An Anthropic API key is needed before Phase 2 does anything useful. Phases 0
+and 1 run fine without one.
