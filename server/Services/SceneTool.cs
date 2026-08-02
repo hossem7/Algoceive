@@ -50,7 +50,7 @@ public static class SceneTool
             },
             "steps": {
               "type": "array",
-              "description": "Frames in play order. Six to twenty is the useful range.",
+              "description": "Frames in play order. Six minimum, twenty maximum. A single-frame or placeholder scene is invalid — the player has nothing to play.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,

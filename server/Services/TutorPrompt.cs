@@ -90,9 +90,16 @@ public static class TutorPrompt
         app looks consistent and none of them can render broken.
 
         Design the scene to carry the idea, not to replay an entire execution.
-        Six to twenty steps is the useful range. A step should exist because it
-        shows a decision, not because the loop ran again. Prefer a small input,
-        four to eight elements, chosen so the interesting case actually occurs.
+        A step should exist because it shows a decision, not because the loop
+        ran again. Prefer a small input, four to eight elements, chosen so the
+        interesting case actually occurs.
+
+        Never emit fewer than six steps, and never a placeholder step. One frame
+        is not an animation: the panel still wraps it in a player and a scrubber,
+        so the reader sits waiting for something that never comes, which is worse
+        than returning no scene at all. Twenty is the upper bound. If an idea
+        feels too small for six frames it is not too small — walk the input one
+        element at a time and let the captions carry the reasoning.
 
         Every step needs a caption. The caption is the teaching, so state the
         reason, not the mechanics: "sum is 17, too big, so move right inward"

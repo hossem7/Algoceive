@@ -30,7 +30,18 @@ public abstract record HintEvent
 /// </summary>
 public sealed class ClaudeClient(AnthropicClient client, ILogger<ClaudeClient> logger)
 {
-    private const string Model = "claude-opus-5";
+    /// <summary>
+    /// Sonnet 5 rather than Opus 5, at roughly 40% of the cost for work this
+    /// well specified. The swap is only this line: Sonnet 5 takes the same
+    /// adaptive thinking, the same effort ladder, and the same strict tool.
+    /// </summary>
+    /// <remarks>
+    /// Its minimum cacheable prefix is 1024 tokens and the tutor prompt is
+    /// comfortably above that, so the cached prefix still works. Haiku 4.5
+    /// would not: its minimum is 4096, which the prompt is under, so caching
+    /// would silently stop rather than fail loudly.
+    /// </remarks>
+    private const string Model = "claude-sonnet-5";
 
     /// <summary>
     /// Room for a solution level answer with a full C# listing and a twenty
