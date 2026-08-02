@@ -1,0 +1,61 @@
+{
+  "slug": "invert-binary-tree",
+  "title": "Invert Binary Tree",
+  "difficulty": "easy",
+  "pattern": "trees",
+  "leetcodeId": 226,
+
+  "statement": "Given the `root` of a binary tree, swap every node's left and right child, then return the root.\n\nThe recursion is the whole solution: invert the left subtree, invert the right subtree, then swap the two references.",
+
+  "examples": [
+    {
+      "input": "root = [4,2,7,1,3,6,9]",
+      "output": "[4,7,2,9,6,3,1]",
+      "explanation": "Each level is mirrored left to right."
+    },
+    {
+      "input": "root = [2,1,3]",
+      "output": "[2,3,1]"
+    },
+    {
+      "input": "root = []",
+      "output": "[]"
+    }
+  ],
+
+  "constraints": [
+    "The number of nodes is in the range [0, 100].",
+    "-100 <= Node.val <= 100"
+  ],
+
+  "solution": {
+    "method": "InvertTree",
+    "returnType": "TreeNode",
+    "parameters": [{ "name": "root", "type": "TreeNode" }]
+  },
+  "supportTypes": ["TreeNode"],
+  "starterCode": "public class Solution\n{\n    public TreeNode InvertTree(TreeNode root)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    {
+      "name": "full tree",
+      "args": [[4, 2, 7, 1, 3, 6, 9]],
+      "expected": [4, 7, 2, 9, 6, 3, 1]
+    },
+    { "name": "three nodes", "args": [[2, 1, 3]], "expected": [2, 3, 1] },
+    { "name": "empty tree", "args": [[]], "expected": [] },
+    { "name": "single node", "args": [[1]], "expected": [1] },
+    {
+      "name": "right leaning",
+      "args": [[1, null, 2, null, 3]],
+      "expected": [1, 2, null, null, 3]
+    }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "tree",
+    "collection": "root",
+    "pointers": ["node"]
+  }
+}

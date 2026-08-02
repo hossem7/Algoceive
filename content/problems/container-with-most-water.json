@@ -1,0 +1,50 @@
+{
+  "slug": "container-with-most-water",
+  "title": "Container With Most Water",
+  "difficulty": "medium",
+  "pattern": "two-pointers",
+  "leetcodeId": 11,
+
+  "statement": "You are given an integer array `height` of length `n`. Treat each entry as a vertical line drawn from `(i, 0)` to `(i, height[i])`.\n\nPick two lines so that the container they form with the x axis holds the most water, and return that amount. The container cannot be tilted, so its height is the shorter of the two lines and its width is the distance between them.",
+
+  "examples": [
+    {
+      "input": "height = [1,8,6,2,5,4,8,3,7]",
+      "output": "49",
+      "explanation": "The lines at index 1 and index 8 give min(8, 7) * (8 - 1) = 49."
+    },
+    {
+      "input": "height = [1,1]",
+      "output": "1"
+    }
+  ],
+
+  "constraints": [
+    "n == height.Length",
+    "2 <= n <= 10^5",
+    "0 <= height[i] <= 10^4"
+  ],
+
+  "solution": {
+    "method": "MaxArea",
+    "returnType": "int",
+    "parameters": [{ "name": "height", "type": "int[]" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public int MaxArea(int[] height)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "example 1", "args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expected": 49 },
+    { "name": "two lines", "args": [[1, 1]], "expected": 1 },
+    { "name": "increasing", "args": [[1, 2, 3, 4, 5]], "expected": 6 },
+    { "name": "tallest pair is not widest", "args": [[2, 3, 10, 5, 7, 8, 9]], "expected": 36 },
+    { "name": "zeros present", "args": [[0, 2, 0, 4, 0]], "expected": 4 }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "array",
+    "collection": "height",
+    "pointers": ["left", "right"]
+  }
+}

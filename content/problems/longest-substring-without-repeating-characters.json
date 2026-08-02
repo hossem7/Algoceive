@@ -1,0 +1,55 @@
+{
+  "slug": "longest-substring-without-repeating-characters",
+  "title": "Longest Substring Without Repeating Characters",
+  "difficulty": "medium",
+  "pattern": "sliding-window",
+  "leetcodeId": 3,
+
+  "statement": "Given a string `s`, return the length of the longest substring that contains no repeated characters.\n\nA substring is contiguous. `\"pwke\"` is a subsequence of `\"pwwkew\"` but not a substring.",
+
+  "examples": [
+    {
+      "input": "s = \"abcabcbb\"",
+      "output": "3",
+      "explanation": "The answer is \"abc\", with length 3."
+    },
+    {
+      "input": "s = \"bbbbb\"",
+      "output": "1",
+      "explanation": "The answer is \"b\"."
+    },
+    {
+      "input": "s = \"pwwkew\"",
+      "output": "3",
+      "explanation": "The answer is \"wke\"."
+    }
+  ],
+
+  "constraints": [
+    "0 <= s.Length <= 5 * 10^4",
+    "s consists of English letters, digits, symbols and spaces."
+  ],
+
+  "solution": {
+    "method": "LengthOfLongestSubstring",
+    "returnType": "int",
+    "parameters": [{ "name": "s", "type": "string" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public int LengthOfLongestSubstring(string s)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "example 1", "args": ["abcabcbb"], "expected": 3 },
+    { "name": "all the same", "args": ["bbbbb"], "expected": 1 },
+    { "name": "window must jump", "args": ["pwwkew"], "expected": 3 },
+    { "name": "empty string", "args": [""], "expected": 0 },
+    { "name": "repeat far behind the window", "args": ["abba"], "expected": 2 }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "sliding-window",
+    "collection": "s",
+    "pointers": ["left", "right"]
+  }
+}

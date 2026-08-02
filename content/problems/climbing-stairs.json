@@ -1,0 +1,47 @@
+{
+  "slug": "climbing-stairs",
+  "title": "Climbing Stairs",
+  "difficulty": "easy",
+  "pattern": "dp-1d",
+  "leetcodeId": 70,
+
+  "statement": "You are climbing a staircase with `n` steps. Each move takes you up either `1` step or `2` steps.\n\nReturn how many distinct ways you can reach the top.",
+
+  "examples": [
+    {
+      "input": "n = 2",
+      "output": "2",
+      "explanation": "Either 1 + 1 or a single 2."
+    },
+    {
+      "input": "n = 3",
+      "output": "3",
+      "explanation": "1 + 1 + 1, then 1 + 2, then 2 + 1."
+    }
+  ],
+
+  "constraints": ["1 <= n <= 45"],
+
+  "solution": {
+    "method": "ClimbStairs",
+    "returnType": "int",
+    "parameters": [{ "name": "n", "type": "int" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public int ClimbStairs(int n)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "two steps", "args": [2], "expected": 2 },
+    { "name": "three steps", "args": [3], "expected": 3 },
+    { "name": "one step", "args": [1], "expected": 1 },
+    { "name": "five steps", "args": [5], "expected": 8 },
+    { "name": "upper bound", "args": [45], "expected": 1836311903 }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "dp-table",
+    "collection": "dp",
+    "pointers": ["i"]
+  }
+}

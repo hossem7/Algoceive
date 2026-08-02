@@ -1,0 +1,50 @@
+{
+  "slug": "best-time-to-buy-and-sell-stock",
+  "title": "Best Time to Buy and Sell Stock",
+  "difficulty": "easy",
+  "pattern": "sliding-window",
+  "leetcodeId": 121,
+
+  "statement": "You are given an array `prices` where `prices[i]` is the price of a stock on day `i`.\n\nChoose one day to buy and a later day to sell. Return the largest profit you can make, or `0` if no profitable pair exists.",
+
+  "examples": [
+    {
+      "input": "prices = [7,1,5,3,6,4]",
+      "output": "5",
+      "explanation": "Buy on day 1 at 1 and sell on day 4 at 6, for a profit of 5."
+    },
+    {
+      "input": "prices = [7,6,4,3,1]",
+      "output": "0",
+      "explanation": "Prices only fall, so no transaction beats doing nothing."
+    }
+  ],
+
+  "constraints": [
+    "1 <= prices.Length <= 10^5",
+    "0 <= prices[i] <= 10^4"
+  ],
+
+  "solution": {
+    "method": "MaxProfit",
+    "returnType": "int",
+    "parameters": [{ "name": "prices", "type": "int[]" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public int MaxProfit(int[] prices)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "example 1", "args": [[7, 1, 5, 3, 6, 4]], "expected": 5 },
+    { "name": "monotonically falling", "args": [[7, 6, 4, 3, 1]], "expected": 0 },
+    { "name": "single day", "args": [[5]], "expected": 0 },
+    { "name": "best buy comes late", "args": [[3, 2, 6, 1, 2, 9]], "expected": 8 },
+    { "name": "flat prices", "args": [[4, 4, 4, 4]], "expected": 0 }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "sliding-window",
+    "collection": "prices",
+    "pointers": ["buy", "i"]
+  }
+}

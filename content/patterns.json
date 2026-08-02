@@ -1,0 +1,92 @@
+[
+  {
+    "id": "arrays-hashing",
+    "title": "Arrays and hashing",
+    "blurb": "Trading memory for time. A hash set or map turns a repeated scan into a single pass.",
+    "order": 1
+  },
+  {
+    "id": "two-pointers",
+    "title": "Two pointers",
+    "blurb": "Two indices walking a sorted or symmetric structure, converging or chasing.",
+    "order": 2
+  },
+  {
+    "id": "sliding-window",
+    "title": "Sliding window",
+    "blurb": "A range that grows on the right and shrinks on the left, maintaining an invariant.",
+    "order": 3
+  },
+  {
+    "id": "stack",
+    "title": "Stack",
+    "blurb": "Deferring work until the matching element shows up.",
+    "order": 4
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary search",
+    "blurb": "Halving a search space each step, on arrays and on answers.",
+    "order": 5
+  },
+  {
+    "id": "linked-list",
+    "title": "Linked list",
+    "blurb": "Pointer rewiring, fast and slow traversal, and merging.",
+    "order": 6
+  },
+  {
+    "id": "trees",
+    "title": "Trees",
+    "blurb": "Recursion that mirrors the shape of the data.",
+    "order": 7
+  },
+  {
+    "id": "heap",
+    "title": "Heap and priority queue",
+    "blurb": "Keeping the best k elements without sorting everything.",
+    "order": 8
+  },
+  {
+    "id": "backtracking",
+    "title": "Backtracking",
+    "blurb": "Building a candidate, and undoing the last choice when it fails.",
+    "order": 9
+  },
+  {
+    "id": "graphs",
+    "title": "Graphs",
+    "blurb": "Traversal over adjacency, connected components, and cycle detection.",
+    "order": 10
+  },
+  {
+    "id": "dp-1d",
+    "title": "1D dynamic programming",
+    "blurb": "A table where each entry is built from earlier entries.",
+    "order": 11
+  },
+  {
+    "id": "dp-2d",
+    "title": "2D dynamic programming",
+    "blurb": "A grid of subproblems, usually over two sequences.",
+    "order": 12
+  },
+  {
+    "id": "intervals",
+    "title": "Intervals",
+    "blurb": "Sorting by an endpoint, then sweeping for overlap.",
+    "order": 13
+  },
+  {
+    "id": "greedy",
+    "title": "Greedy",
+    "blurb": "Taking the locally best option when that provably suffices.",
+    "order": 14
+  },
+  {
+    "id": "bit-manipulation",
+    "title": "Bit manipulation",
+    "blurb": "Treating an integer as a fixed array of bits.",
+    "order": 15
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "slug": "reverse-linked-list",
+  "title": "Reverse Linked List",
+  "difficulty": "easy",
+  "pattern": "linked-list",
+  "leetcodeId": 206,
+
+  "statement": "Given the `head` of a singly linked list, reverse the list and return the new head.\n\nThe iterative version rewires one `next` pointer per step and needs three references: the node before, the node you are on, and the node after.",
+
+  "examples": [
+    {
+      "input": "head = [1,2,3,4,5]",
+      "output": "[5,4,3,2,1]"
+    },
+    {
+      "input": "head = [1,2]",
+      "output": "[2,1]"
+    },
+    {
+      "input": "head = []",
+      "output": "[]",
+      "explanation": "An empty list reverses to an empty list, so return null."
+    }
+  ],
+
+  "constraints": [
+    "The number of nodes is in the range [0, 5000].",
+    "-5000 <= Node.val <= 5000"
+  ],
+
+  "solution": {
+    "method": "ReverseList",
+    "returnType": "ListNode",
+    "parameters": [{ "name": "head", "type": "ListNode" }]
+  },
+  "supportTypes": ["ListNode"],
+  "starterCode": "public class Solution\n{\n    public ListNode ReverseList(ListNode head)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "five nodes", "args": [[1, 2, 3, 4, 5]], "expected": [5, 4, 3, 2, 1] },
+    { "name": "two nodes", "args": [[1, 2]], "expected": [2, 1] },
+    { "name": "empty list", "args": [[]], "expected": [] },
+    { "name": "single node", "args": [[7]], "expected": [7] },
+    { "name": "negatives", "args": [[-1, 0, 1]], "expected": [1, 0, -1] }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "linked-list",
+    "collection": "head",
+    "pointers": ["prev", "curr", "next"]
+  }
+}

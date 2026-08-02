@@ -1,0 +1,52 @@
+{
+  "slug": "valid-anagram",
+  "title": "Valid Anagram",
+  "difficulty": "easy",
+  "pattern": "arrays-hashing",
+  "leetcodeId": 242,
+
+  "statement": "Given two strings `s` and `t`, return `true` if `t` is an anagram of `s`, and `false` otherwise.\n\nAn anagram uses exactly the same characters with exactly the same counts, in any order.",
+
+  "examples": [
+    {
+      "input": "s = \"anagram\", t = \"nagaram\"",
+      "output": "true"
+    },
+    {
+      "input": "s = \"rat\", t = \"car\"",
+      "output": "false",
+      "explanation": "The counts differ, so no rearrangement of one produces the other."
+    }
+  ],
+
+  "constraints": [
+    "1 <= s.Length, t.Length <= 5 * 10^4",
+    "s and t consist of lowercase English letters."
+  ],
+
+  "solution": {
+    "method": "IsAnagram",
+    "returnType": "bool",
+    "parameters": [
+      { "name": "s", "type": "string" },
+      { "name": "t", "type": "string" }
+    ]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public bool IsAnagram(string s, string t)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "example 1", "args": ["anagram", "nagaram"], "expected": true },
+    { "name": "example 2", "args": ["rat", "car"], "expected": false },
+    { "name": "different lengths", "args": ["a", "ab"], "expected": false },
+    { "name": "same letters different counts", "args": ["aacc", "ccac"], "expected": false },
+    { "name": "single letter", "args": ["a", "a"], "expected": true }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "array",
+    "collection": "s",
+    "pointers": ["i"]
+  }
+}

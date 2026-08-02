@@ -1,0 +1,93 @@
+export const meta = {
+  slug: 'binary-search',
+  title: 'Binary search',
+  summary: 'Halving a search space each step, on arrays and on answers.',
+  order: 5,
+  related: ['find-minimum-in-rotated-sorted-array'],
+}
+
+# Binary search
+
+Binary search needs one thing: a way to look at the middle of a range and rule
+out one half. Sortedness is the usual way to get that, but it is not the
+requirement. The requirement is that the property you are testing flips
+exactly once across the range.
+
+Each step halves what is left, so `n` elements take `log2(n)` steps. A million
+elements is twenty steps.
+
+## Getting the boundaries right
+
+Most binary search bugs are off by one errors or infinite loops, and both come
+from mixing up two conventions. Pick one and stay in it.
+
+The closed interval version, where `right` is a valid index:
+
+```csharp
+var left = 0;
+var right = nums.Length - 1;
+while (left <= right)
+{
+    var mid = left + (right - left) / 2;
+    if (nums[mid] == target) return mid;
+    if (nums[mid] < target) left = mid + 1;
+    else right = mid - 1;
+}
+return -1;
+```
+
+`left <= right` because a single element range is still worth checking.
+`mid + 1` and `mid - 1` because `mid` has been ruled out.
+
+`left + (right - left) / 2` rather than `(left + right) / 2` avoids integer
+overflow when both indices are large. It rarely matters at interview sizes,
+but it costs nothing and it is the version people expect to see.
+
+## Searching for a boundary
+
+More often you do not want an exact match, you want the first element
+satisfying some predicate. Here the half open convention is cleaner, because
+`right` is allowed to be one past the end and the loop converges on a single
+answer.
+
+```csharp
+var left = 0;
+var right = nums.Length;        // one past the end
+while (left < right)
+{
+    var mid = left + (right - left) / 2;
+    if (Predicate(nums[mid])) right = mid;    // mid might be the answer, keep it
+    else left = mid + 1;                      // mid is not, discard it
+}
+return left;                    // == right, the first index where it holds
+```
+
+Note the asymmetry. `right = mid` keeps `mid` in play, `left = mid + 1`
+discards it. That asymmetry is what makes the loop terminate on the first
+true rather than any true. This template solves far more problems than the
+exact match one, and it is worth learning as the default.
+
+## Rotated arrays
+
+[Find Minimum in Rotated Sorted Array](/problems/find-minimum-in-rotated-sorted-array)
+is the classic demonstration that sortedness is not the real requirement. The
+array is not sorted, but comparing `nums[mid]` to `nums[right]` still tells you
+which half you are in:
+
+If `nums[mid] > nums[right]`, the rotation point is somewhere after `mid`, so
+the minimum is in the right half and `left = mid + 1`. Otherwise `mid` is in
+the already sorted tail, the minimum is at `mid` or before it, and
+`right = mid`. Compare against `right` rather than `left`, because comparing
+against `left` cannot distinguish the not rotated case without extra handling.
+
+## Binary search on the answer
+
+When the answer is a number in a known range and "is `x` good enough" is
+easier to check than "what is the best `x`", search the answer space directly.
+Problems phrased as "minimum capacity", "smallest speed", or "minimum largest
+sum" are almost always this.
+
+The check function has to be monotonic: if `x` works then everything larger
+works too. Once that holds, the half open template above applies unchanged,
+with `Predicate` being your feasibility check and the range being the possible
+answers rather than array indices.

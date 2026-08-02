@@ -1,0 +1,94 @@
+export const meta = {
+  slug: 'sliding-window',
+  title: 'Sliding window',
+  summary: 'A range that grows on the right and shrinks on the left, maintaining an invariant.',
+  order: 4,
+  related: [
+    'best-time-to-buy-and-sell-stock',
+    'longest-substring-without-repeating-characters',
+  ],
+}
+
+# Sliding window
+
+A sliding window is a contiguous range described by two indices, where the
+right edge always advances and the left edge follows to restore some
+condition. It answers questions about the best or longest or shortest
+*contiguous* stretch of an array or string.
+
+Both pointers only move forward, so even though the inner loop looks nested,
+each element enters the window once and leaves at most once. The scan is
+`O(n)`, not `O(n^2)`.
+
+## The variable size shape
+
+Grow on the right unconditionally. Shrink from the left while the window is
+invalid. Record the answer when the window is valid.
+
+```csharp
+var left = 0;
+var best = 0;
+for (var right = 0; right < s.Length; right++)
+{
+    Add(s[right]);
+    while (IsInvalid())
+    {
+        Remove(s[left]);
+        left++;
+    }
+    best = Math.Max(best, right - left + 1);
+}
+```
+
+Everything problem specific hides in `Add`, `Remove`, and `IsInvalid`. For
+[Longest Substring Without Repeating
+Characters](/problems/longest-substring-without-repeating-characters) the
+window state is a set of the characters currently inside it, and invalid means
+the character you just added was already present.
+
+Note where `best` is recorded. It is after the shrink loop, because that is
+the only point where the window is guaranteed valid. Recording it before the
+shrink would count windows that break the rule.
+
+## The fixed size shape
+
+When the window length `k` is given, there is no shrink condition. Add the new
+element, remove the one that fell off the back, and you are done.
+
+```csharp
+for (var i = 0; i < nums.Length; i++)
+{
+    Add(nums[i]);
+    if (i >= k) Remove(nums[i - k]);
+    if (i >= k - 1) best = Math.Max(best, current);
+}
+```
+
+## The degenerate case
+
+[Best Time to Buy and Sell Stock](/problems/best-time-to-buy-and-sell-stock)
+is a sliding window where the left edge only ever jumps to the current
+position, never crawls. Buy low on the left, sell high on the right, and if
+you find a lower price, the old buy point can never be better again, so you
+move the left edge there outright.
+
+```csharp
+var buy = prices[0];
+var best = 0;
+foreach (var price in prices)
+{
+    if (price < buy) buy = price;
+    else best = Math.Max(best, price - buy);
+}
+```
+
+Most people write this without ever thinking "window", and that is fine. It is
+worth seeing the connection anyway, because the same reasoning about when the
+left edge can safely jump shows up in harder problems.
+
+## Recognising it
+
+The word "contiguous" or "substring" or "subarray", plus longest, shortest,
+maximum, or "contains at most k". If the problem says "subsequence" rather
+than "substring", elements are not required to be adjacent and a window will
+not work. That is usually dynamic programming instead.

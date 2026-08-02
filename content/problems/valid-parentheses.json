@@ -1,0 +1,49 @@
+{
+  "slug": "valid-parentheses",
+  "title": "Valid Parentheses",
+  "difficulty": "easy",
+  "pattern": "stack",
+  "leetcodeId": 20,
+
+  "statement": "Given a string `s` containing only the characters `(`, `)`, `{`, `}`, `[` and `]`, decide whether the brackets are balanced.\n\nA string is valid when every opening bracket is closed by the matching type, closers appear in the right order, and every closer has a matching opener.",
+
+  "examples": [
+    { "input": "s = \"()\"", "output": "true" },
+    { "input": "s = \"()[]{}\"", "output": "true" },
+    {
+      "input": "s = \"(]\"",
+      "output": "false",
+      "explanation": "The closer does not match the most recent opener."
+    }
+  ],
+
+  "constraints": [
+    "1 <= s.Length <= 10^4",
+    "s consists only of the six bracket characters."
+  ],
+
+  "solution": {
+    "method": "IsValid",
+    "returnType": "bool",
+    "parameters": [{ "name": "s", "type": "string" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public bool IsValid(string s)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "simple pair", "args": ["()"], "expected": true },
+    { "name": "all three types", "args": ["()[]{}"], "expected": true },
+    { "name": "mismatched types", "args": ["(]"], "expected": false },
+    { "name": "interleaved, not nested", "args": ["([)]"], "expected": false },
+    { "name": "properly nested", "args": ["{[]}"], "expected": true },
+    { "name": "unclosed opener", "args": ["("], "expected": false },
+    { "name": "closer with no opener", "args": ["]"], "expected": false }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "stack",
+    "collection": "stack",
+    "pointers": ["i"]
+  }
+}

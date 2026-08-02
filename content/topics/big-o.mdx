@@ -1,0 +1,75 @@
+export const meta = {
+  slug: 'big-o',
+  title: 'Big O, and what it actually measures',
+  summary: 'How the cost of an algorithm grows as the input grows, and why constants get dropped.',
+  order: 1,
+  related: ['contains-duplicate', 'two-sum'],
+}
+
+# Big O, and what it actually measures
+
+Big O describes how the work an algorithm does grows as its input grows. It
+is deliberately not a stopwatch. Two implementations of the same idea can
+differ tenfold in wall clock time on your machine and still be the same Big O,
+because Big O is about the shape of the growth curve rather than its exact
+height.
+
+That is why constants get dropped. An algorithm doing `3n + 50` operations is
+`O(n)`, the same as one doing `n` operations. Once `n` is large enough, the
+`3` and the `50` stop mattering next to the `n`, and it is the large `n`
+behaviour that decides whether your solution finishes or times out.
+
+## The curves worth recognising
+
+`O(1)`, constant. The work does not depend on the input size at all. Reading
+`nums[5]` or a dictionary lookup by key.
+
+`O(log n)`, logarithmic. Each step throws away a fixed fraction of what is
+left, usually half. Doubling the input adds one step, not double the steps.
+Binary search lives here.
+
+`O(n)`, linear. One pass over the input. Doubling the input doubles the work.
+
+`O(n log n)`. A linear amount of work done at each of `log n` levels. Every
+comparison sort is here, which is why "just sort it first" costs this much.
+
+`O(n^2)`, quadratic. Usually a loop inside a loop, each over the whole input.
+Fine at `n = 100`, hopeless at `n = 100000`.
+
+`O(2^n)`. Every element either is or is not in your subset. This is what naive
+recursion over subsets costs, and it is the thing dynamic programming exists
+to avoid.
+
+## Reading the constraints tells you the answer
+
+The constraints on a problem are a strong hint about the intended complexity,
+because they are chosen so the intended solution passes and the naive one does
+not. Roughly, assuming a second or so of budget:
+
+- `n` up to 10 or 20 suggests exponential is expected. Backtracking.
+- `n` up to about 2000 leaves room for `O(n^2)`.
+- `n` up to `10^5` or `10^6` means you need `O(n log n)` or better.
+- `n` up to `10^9` means the answer cannot involve visiting every element, so
+  think binary search on the answer, or maths.
+
+When a problem says `1 <= nums.length <= 10^5`, it is telling you the nested
+loop will not pass. That is useful before you write a line of code.
+
+## Space counts too
+
+`O(n)` extra space to save a factor of `n` in time is usually a good trade,
+and it is exactly the trade a hash set makes in [Contains
+Duplicate](/problems/contains-duplicate). But space is not free, and some
+problems specifically ask for an in place solution, which means `O(1)` extra
+space beyond the input itself.
+
+Output does not normally count toward space complexity. If a problem asks you
+to return an array of `n` results, that array is not held against you.
+
+## The common trap
+
+Big O is worst case unless stated otherwise. A hash map lookup is `O(1)` on
+average but `O(n)` in the pathological case where everything collides. In
+interviews and on this site, average case is what people mean by "a dictionary
+lookup is constant time", and that is fine. Just know which one you are
+claiming.

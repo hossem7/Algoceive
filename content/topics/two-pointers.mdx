@@ -1,0 +1,89 @@
+export const meta = {
+  slug: 'two-pointers',
+  title: 'Two pointers',
+  summary: 'Two indices walking a sorted or symmetric structure, converging or chasing.',
+  order: 3,
+  related: ['valid-palindrome', 'container-with-most-water'],
+}
+
+# Two pointers
+
+The pattern is two indices moving through one structure under a rule that
+guarantees they never need to back up. Because each pointer only ever moves
+forward, the total number of moves is bounded by the length of the input, and
+the whole scan is `O(n)` even though there are two of them.
+
+It replaces a nested loop, and it needs some structure to exploit: usually the
+array is sorted, or the question is symmetric.
+
+## Converging pointers
+
+Start at both ends and move inward. This is the shape for palindromes, for
+pair sums in a sorted array, and for [Container With Most
+Water](/problems/container-with-most-water).
+
+```csharp
+var left = 0;
+var right = s.Length - 1;
+while (left < right)
+{
+    // compare, then move one or both inward
+    left++;
+    right--;
+}
+```
+
+The interesting part is never the loop, it is the rule for deciding which
+pointer moves. In [Valid Palindrome](/problems/valid-palindrome) the rule is
+trivial, both move when the characters match. In Container With Most Water it
+is the whole problem.
+
+## Why the container rule is correct
+
+This is the part that trips people up, so it is worth spelling out.
+
+The area between two lines is `min(height[left], height[right]) * (right - left)`.
+You start at maximum width. Every move inward loses width, so the only way to
+find a better area is to gain more in height than you lose in width.
+
+Now, if you move the *taller* pointer inward, the height is still capped by
+the shorter line, which has not changed. So the height cannot increase, the
+width definitely decreased, and the area is strictly worse. Every container
+using that taller line with a narrower partner is worse than the one you
+already measured.
+
+So moving the shorter pointer is not a heuristic or a guess. The shorter line
+cannot participate in any better container than the one you just computed, and
+discarding it is provably safe. That is what makes the single pass complete
+rather than merely plausible.
+
+## Chasing pointers
+
+Both pointers start at the same end and move at different rates or under
+different conditions. Fast and slow pointers detect a cycle in a linked list
+and find its middle. A read pointer and a write pointer remove duplicates in
+place.
+
+```csharp
+var write = 0;
+for (var read = 0; read < nums.Length; read++)
+{
+    if (keep(nums[read])) nums[write++] = nums[read];
+}
+```
+
+The write pointer never overtakes the read pointer, so overwriting in place is
+always safe. This is the standard way to filter an array without allocating a
+second one.
+
+## Recognising it
+
+Look for a sorted array plus a target, a question about pairs or triples, a
+symmetry requirement, or an explicit ask for `O(1)` extra space on an array
+problem. Triples are usually a sorted outer loop with a two pointer scan
+inside, which is `O(n^2)` and is the expected answer for 3Sum.
+
+If the array is not sorted and the problem does not care about order, hashing
+is usually the better tool. Sorting purely to enable two pointers costs
+`O(n log n)`, which is worth it only when you also need the ordering for
+something else, such as skipping duplicates.

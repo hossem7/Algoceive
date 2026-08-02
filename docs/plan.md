@@ -191,10 +191,16 @@ Phase 0, foundations. Done. Node 24 LTS installed, private repo created,
 client and server scaffolded, health endpoint and dev proxy verified end to
 end.
 
-Phase 1, shell with no AI. Content model and the topic groups. Problem page
-with statement, examples, Monaco C# editor, and static test cases. Learn
-section renders MDX. SQLite persists the editor buffer per problem. At this
-point the app is already usable for writing solutions.
+Phase 1, shell with no AI. Done. Content model in `content/`, with problems
+served by the API and topics compiled into the client by the bundler. Practice
+groups problems by pattern, the problem page carries statement, examples,
+static test cases and a Monaco C# editor, and Learn renders MDX. SQLite
+persists the editor buffer per problem through `/api/problems/{slug}/buffer`.
+
+Thirteen problems across eight patterns are authored, which is enough to
+exercise every part of the shell. The rest of the Blind 75 is data entry
+against the schema in `content/README.md`, not engineering, and can land at
+any time.
 
 Phase 2, the hint engine. This is the actual point of the project. Build
 `/api/hint` with SSE streaming, the cached system prompt, the strict
@@ -238,6 +244,11 @@ positions match a hand traced run.
 
 Tests: xUnit on SceneValidator, TraceMapper, and Instrumentor. Vitest on the
 scene reducers.
+
+Both runners are already wired up. `dotnet test` covers ContentStore, which
+includes a case that loads the committed content and fails if any problem file
+is malformed. `npm test` in the client covers the API client and the editor
+autosave logic.
 
 ## Still open
 

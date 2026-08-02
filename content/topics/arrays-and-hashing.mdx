@@ -1,0 +1,79 @@
+export const meta = {
+  slug: 'arrays-and-hashing',
+  title: 'Arrays and hashing',
+  summary: 'Trading memory for time. A hash set turns a repeated scan into a single pass.',
+  order: 2,
+  related: ['contains-duplicate', 'two-sum', 'valid-anagram'],
+}
+
+# Arrays and hashing
+
+Most "find the pair", "find the duplicate", and "count the things" problems
+have an obvious `O(n^2)` solution: for each element, scan the rest of the array
+looking for what you need. The hashing pattern replaces that inner scan with a
+constant time lookup, and the whole thing collapses to `O(n)`.
+
+The cost is memory. You are keeping a structure the size of the input around
+so that you never have to look at an element twice.
+
+## The three structures
+
+A **hash set** answers "have I seen this before". No values, just membership.
+This is what [Contains Duplicate](/problems/contains-duplicate) needs.
+
+```csharp
+var seen = new HashSet<int>();
+foreach (var n in nums)
+{
+    if (!seen.Add(n)) return true;   // Add returns false if already present
+}
+return false;
+```
+
+`HashSet.Add` returning `false` when the element was already there is a small
+C# convenience worth remembering. It saves a separate `Contains` call.
+
+A **hash map** answers "what was associated with this". A count, an index, a
+list of things. [Two Sum](/problems/two-sum) needs the index:
+
+```csharp
+var seen = new Dictionary<int, int>();   // value -> index
+for (var i = 0; i < nums.Length; i++)
+{
+    var need = target - nums[i];
+    if (seen.TryGetValue(need, out var j)) return new[] { j, i };
+    seen[nums[i]] = i;
+}
+```
+
+A **frequency array** is a hash map when the keys are a small known range. For
+lowercase letters, `new int[26]` indexed by `c - 'a'` is faster than a
+dictionary and has no hashing overhead at all. That is the trick in [Valid
+Anagram](/problems/valid-anagram).
+
+## The one pass insight
+
+Look again at the Two Sum loop. The lookup happens *before* the insert. That
+ordering is the entire reason it works in one pass and cannot accidentally
+match an element with itself.
+
+If you insert first and then look up, `nums = [3, 3]` with `target = 6` would
+find the element you just added and return `[0, 0]`. If you look up first, the
+map only ever holds elements strictly to the left of `i`, so any match is a
+genuine second element. Getting this ordering right is more important than any
+micro optimisation in the loop.
+
+## When it does not apply
+
+Hashing destroys order and it destroys ranges. If the question involves
+"nearest", "next larger", "sorted", or "the k best", a hash structure will not
+help you, because it can only answer exact key questions. Reach for two
+pointers, a stack, or a heap instead.
+
+## C# specifics worth knowing
+
+`Dictionary<K,V>` throws on a missing key with the indexer, so use
+`TryGetValue` for lookups and the indexer only for assignment.
+`GetValueOrDefault` is convenient for counting. `HashSet<T>` and
+`Dictionary<K,V>` both give average `O(1)` and both need `T` to have sensible
+`GetHashCode` and `Equals`, which every built in type does.

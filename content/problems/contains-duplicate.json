@@ -1,0 +1,49 @@
+{
+  "slug": "contains-duplicate",
+  "title": "Contains Duplicate",
+  "difficulty": "easy",
+  "pattern": "arrays-hashing",
+  "leetcodeId": 217,
+
+  "statement": "Given an integer array `nums`, return `true` if any value appears at least twice, and `false` if every element is distinct.",
+
+  "examples": [
+    {
+      "input": "nums = [1,2,3,1]",
+      "output": "true",
+      "explanation": "The value 1 appears at index 0 and index 3."
+    },
+    {
+      "input": "nums = [1,2,3,4]",
+      "output": "false"
+    }
+  ],
+
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^9 <= nums[i] <= 10^9"
+  ],
+
+  "solution": {
+    "method": "ContainsDuplicate",
+    "returnType": "bool",
+    "parameters": [{ "name": "nums", "type": "int[]" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public bool ContainsDuplicate(int[] nums)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "has a duplicate", "args": [[1, 2, 3, 1]], "expected": true },
+    { "name": "all distinct", "args": [[1, 2, 3, 4]], "expected": false },
+    { "name": "single element", "args": [[7]], "expected": false },
+    { "name": "duplicate at the end", "args": [[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]], "expected": true },
+    { "name": "negatives", "args": [[-1, -2, -3, -1]], "expected": true }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "array",
+    "collection": "nums",
+    "pointers": ["i"]
+  }
+}

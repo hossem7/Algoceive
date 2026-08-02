@@ -1,4 +1,7 @@
+using Algoviz.Server.Data;
 using Algoviz.Server.Endpoints;
+using Algoviz.Server.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +25,23 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")
+        ?? "Data Source=algoviz.db"));
+
+// Content is read once at startup and held in memory, so it is a singleton.
+// A bad content file throws here and the app refuses to start, which is the
+// behaviour we want: broken content should never reach a page.
+builder.Services.AddSingleton(sp => new ContentStore(
+    ContentPath.Resolve(builder.Configuration, builder.Environment.ContentRootPath),
+    sp.GetRequiredService<ILogger<ContentStore>>()));
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -32,5 +51,38 @@ if (app.Environment.IsDevelopment())
 app.UseCors(ClientCors);
 
 app.MapHealthEndpoints();
+app.MapProblemEndpoints();
+app.MapBufferEndpoints();
 
 app.Run();
+
+/// <summary>
+/// Finds the content directory. It sits beside the server project rather than
+/// inside it, because the client also reads content/topics at build time.
+/// </summary>
+internal static class ContentPath
+{
+    public static string Resolve(IConfiguration configuration, string contentRootPath)
+    {
+        var configured = configuration["Content:Path"];
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            return Path.GetFullPath(configured, contentRootPath);
+        }
+
+        // Walk up from the server project looking for the repo's content folder.
+        // This keeps `dotnet run` working regardless of the current directory.
+        var dir = new DirectoryInfo(contentRootPath);
+        for (var depth = 0; dir is not null && depth < 6; depth++, dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, "content");
+            if (File.Exists(Path.Combine(candidate, "patterns.json")))
+            {
+                return candidate;
+            }
+        }
+
+        throw new DirectoryNotFoundException(
+            $"Could not locate a content directory above '{contentRootPath}'. Set Content:Path.");
+    }
+}

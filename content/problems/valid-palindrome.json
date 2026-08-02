@@ -1,0 +1,55 @@
+{
+  "slug": "valid-palindrome",
+  "title": "Valid Palindrome",
+  "difficulty": "easy",
+  "pattern": "two-pointers",
+  "leetcodeId": 125,
+
+  "statement": "A phrase is a palindrome if, after lowercasing and removing every character that is not a letter or digit, it reads the same forwards and backwards.\n\nGiven a string `s`, return `true` if it is a palindrome.",
+
+  "examples": [
+    {
+      "input": "s = \"A man, a plan, a canal: Panama\"",
+      "output": "true",
+      "explanation": "After cleaning, the string is \"amanaplanacanalpanama\"."
+    },
+    {
+      "input": "s = \"race a car\"",
+      "output": "false",
+      "explanation": "After cleaning, \"raceacar\" is not a palindrome."
+    },
+    {
+      "input": "s = \" \"",
+      "output": "true",
+      "explanation": "Cleaning leaves the empty string, which reads the same both ways."
+    }
+  ],
+
+  "constraints": [
+    "1 <= s.Length <= 2 * 10^5",
+    "s consists of printable ASCII characters."
+  ],
+
+  "solution": {
+    "method": "IsPalindrome",
+    "returnType": "bool",
+    "parameters": [{ "name": "s", "type": "string" }]
+  },
+  "supportTypes": [],
+  "starterCode": "public class Solution\n{\n    public bool IsPalindrome(string s)\n    {\n        \n    }\n}\n",
+
+  "tests": [
+    { "name": "example 1", "args": ["A man, a plan, a canal: Panama"], "expected": true },
+    { "name": "example 2", "args": ["race a car"], "expected": false },
+    { "name": "only punctuation", "args": [" "], "expected": true },
+    { "name": "digits count", "args": ["0P"], "expected": false },
+    { "name": "single character", "args": ["a"], "expected": true }
+  ],
+  "compare": "exact",
+
+  "traceMapping": {
+    "sceneType": "array",
+    "collection": "s",
+    "pointers": ["left", "right"]
+  }
+}
