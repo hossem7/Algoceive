@@ -1,0 +1,73 @@
+{
+  "sceneType": "slidingWindow",
+  "title": "Binary search: the shaded span is what is still in play",
+  "data": ["2", "5", "8", "12", "16", "23", "38", "56"],
+  "steps": [
+    {
+      "caption": "Looking for 38 in a sorted array. Everything is a candidate, so the live range is the whole thing.",
+      "highlight": [],
+      "pointers": [{ "name": "lo", "index": 0 }, { "name": "hi", "index": 7 }],
+      "vars": [{ "name": "target", "value": "38" }, { "name": "candidates", "value": "8" }],
+      "windowStart": 0,
+      "windowEnd": 7,
+      "codeLine": 0
+    },
+    {
+      "caption": "Look at one element: the middle. 12 is less than 38, so 12 and everything left of it cannot be the answer.",
+      "highlight": [3],
+      "pointers": [{ "name": "lo", "index": 0 }, { "name": "mid", "index": 3 }, { "name": "hi", "index": 7 }],
+      "vars": [{ "name": "nums[mid]", "value": "12 < 38" }],
+      "windowStart": 0,
+      "windowEnd": 7,
+      "codeLine": 0
+    },
+    {
+      "caption": "Four candidates discarded by one comparison. That is the whole trick — sortedness makes a single look rule out a half.",
+      "highlight": [],
+      "pointers": [{ "name": "lo", "index": 4 }, { "name": "hi", "index": 7 }],
+      "vars": [{ "name": "candidates", "value": "4" }],
+      "windowStart": 4,
+      "windowEnd": 7,
+      "codeLine": 0
+    },
+    {
+      "caption": "Same move on what is left. The middle of the live range is 23, still under the target.",
+      "highlight": [5],
+      "pointers": [{ "name": "lo", "index": 4 }, { "name": "mid", "index": 5 }, { "name": "hi", "index": 7 }],
+      "vars": [{ "name": "nums[mid]", "value": "23 < 38" }],
+      "windowStart": 4,
+      "windowEnd": 7,
+      "codeLine": 0
+    },
+    {
+      "caption": "Halve again. Two candidates left, after two comparisons.",
+      "highlight": [],
+      "pointers": [{ "name": "lo", "index": 6 }, { "name": "hi", "index": 7 }],
+      "vars": [{ "name": "candidates", "value": "2" }],
+      "windowStart": 6,
+      "windowEnd": 7,
+      "codeLine": 0
+    },
+    {
+      "caption": "The middle of a two element range is the left one, and it is 38. Found at index 6.",
+      "highlight": [6],
+      "pointers": [{ "name": "lo", "index": 6 }, { "name": "mid", "index": 6 }, { "name": "hi", "index": 7 }],
+      "vars": [{ "name": "nums[mid]", "value": "38 = 38" }, { "name": "answer", "value": "index 6" }],
+      "windowStart": 6,
+      "windowEnd": 7,
+      "codeLine": 0
+    },
+    {
+      "caption": "Three comparisons for eight elements, because 8 halves three times. A thousand elements would take ten, and a million twenty.",
+      "highlight": [6],
+      "pointers": [],
+      "vars": [
+        { "name": "n = 8", "value": "3 steps" },
+        { "name": "n = 1,000,000", "value": "20 steps" }
+      ],
+      "windowStart": 6,
+      "windowEnd": 6,
+      "codeLine": 0
+    }
+  ]
+}

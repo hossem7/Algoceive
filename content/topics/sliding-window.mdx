@@ -50,6 +50,11 @@ Note where `best` is recorded. It is after the shrink loop, because that is
 the only point where the window is guaranteed valid. Recording it before the
 shrink would count windows that break the rule.
 
+<SceneFigure
+  name="sliding-window-grow-shrink"
+  caption="Grow right, shrink left, record when valid. Watch the left edge: it never moves backwards, which is why two pointers crossing the same array is still one pass."
+/>
+
 ## The fixed size shape
 
 When the window length `k` is given, there is no shrink condition. Add the new

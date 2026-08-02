@@ -1,0 +1,79 @@
+{
+  "sceneType": "slidingWindow",
+  "title": "Longest substring with no repeated character",
+  "data": ["a", "b", "c", "a", "b", "b"],
+  "steps": [
+    {
+      "caption": "The window is the stretch currently under consideration. It starts empty and grows from the right.",
+      "highlight": [0],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 0 }],
+      "vars": [{ "name": "window", "value": "a" }, { "name": "best", "value": "1" }],
+      "windowStart": 0,
+      "windowEnd": 0,
+      "codeLine": 0
+    },
+    {
+      "caption": "b is not already inside, so the window stays valid and simply widens.",
+      "highlight": [1],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 1 }],
+      "vars": [{ "name": "window", "value": "ab" }, { "name": "best", "value": "2" }],
+      "windowStart": 0,
+      "windowEnd": 1,
+      "codeLine": 0
+    },
+    {
+      "caption": "c too. Three distinct characters, and the best answer so far.",
+      "highlight": [2],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 2 }],
+      "vars": [{ "name": "window", "value": "abc" }, { "name": "best", "value": "3" }],
+      "windowStart": 0,
+      "windowEnd": 2,
+      "codeLine": 0
+    },
+    {
+      "caption": "Now a repeat. The a at index 3 is already in the window, so the window is invalid and the left edge has to move.",
+      "highlight": [0, 3],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 3 }],
+      "vars": [{ "name": "window", "value": "abca — invalid" }],
+      "windowStart": 0,
+      "windowEnd": 3,
+      "codeLine": 0
+    },
+    {
+      "caption": "Shrink from the left until it is valid again — just past the old a. The left edge never goes backwards, which is why this is one pass and not a nested loop.",
+      "highlight": [3],
+      "pointers": [{ "name": "L", "index": 1 }, { "name": "R", "index": 3 }],
+      "vars": [{ "name": "window", "value": "bca" }, { "name": "best", "value": "3" }],
+      "windowStart": 1,
+      "windowEnd": 3,
+      "codeLine": 0
+    },
+    {
+      "caption": "b at index 4 repeats the b at index 1, so shrink again. Still three, so best does not move.",
+      "highlight": [4],
+      "pointers": [{ "name": "L", "index": 2 }, { "name": "R", "index": 4 }],
+      "vars": [{ "name": "window", "value": "cab" }, { "name": "best", "value": "3" }],
+      "windowStart": 2,
+      "windowEnd": 4,
+      "codeLine": 0
+    },
+    {
+      "caption": "Two b's in a row collapses the window to a single character. Shrinking can be dramatic; it is still amortised O(n) because L only ever moves right.",
+      "highlight": [5],
+      "pointers": [{ "name": "L", "index": 5 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "window", "value": "b" }, { "name": "best", "value": "3" }],
+      "windowStart": 5,
+      "windowEnd": 5,
+      "codeLine": 0
+    },
+    {
+      "caption": "Both pointers walked the array once each, so twelve moves for six characters. The answer is abc, length 3.",
+      "highlight": [0, 1, 2],
+      "pointers": [],
+      "vars": [{ "name": "answer", "value": "abc, length 3" }],
+      "windowStart": 0,
+      "windowEnd": 2,
+      "codeLine": 0
+    }
+  ]
+}

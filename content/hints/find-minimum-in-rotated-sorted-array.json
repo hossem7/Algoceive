@@ -1,0 +1,943 @@
+{
+  "slug": "find-minimum-in-rotated-sorted-array",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "Compare `nums[mid]` to `nums[hi]` instead of `nums[lo]` — which one tells you whether the minimum lies in the left half or the right half?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Finding the pivot in a rotated array",
+        "data": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "0",
+          "1",
+          "2"
+        ],
+        "steps": [
+          {
+            "caption": "Start with the whole array. lo=0, hi=6.",
+            "highlight": [
+              0,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "mid=3, nums[3]=7. Compare to nums[hi]=2.",
+            "highlight": [
+              3,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "mid",
+                "index": 3
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "7"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "7 > 2, so the minimum can't be in the left half — it's to the right of mid. Move lo to mid+1.",
+            "highlight": [
+              4,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "mid=5, nums[5]=1. Compare to nums[hi]=2.",
+            "highlight": [
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 5
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "1"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 < 2, so the minimum is at mid or to its left. Move hi to mid.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "mid=4, nums[4]=0. Compare to nums[hi]=1.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "0"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "0 < 1, so minimum is at mid or left. hi becomes mid, now lo==hi.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "lo==hi==4. nums[4]=0 is the minimum.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "answer",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is binary search over the \"break point\" where the sorted order resets. Picture the array as two sorted runs: a high run followed by a low run (unless there's no rotation at all).\n\nThe trick is picking the right anchor to compare `mid` against. Comparing `nums[mid]` to `nums[lo]` gets messy with edge cases. Comparing `nums[mid]` to `nums[hi]` is cleaner:\n\n- If `nums[mid] > nums[hi]`, the minimum can't be at or before `mid` — it's in the high run, so it must live somewhere in `mid+1..hi`. Move `lo = mid + 1`.\n- If `nums[mid] < nums[hi]`, then `mid` is already inside the low run, so the minimum is at `mid` or earlier. Move `hi = mid` (not `mid - 1`, since `mid` itself could be the answer).\n\nSince `nums` has distinct elements, `nums[mid]` never equals `nums[hi]` unless `mid == hi`, so you don't need a tie-breaking case. The loop ends when `lo == hi`, and that index holds the minimum.\n\nCost: each step halves the search range, so `O(log n)` time, `O(1)` space.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Binary search for the rotation point",
+        "data": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "0",
+          "1",
+          "2"
+        ],
+        "steps": [
+          {
+            "caption": "Search space is the whole array. lo=0, hi=6.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "mid=3, nums[mid]=7. Compare to nums[hi]=2.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "mid",
+                "index": 3
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "7"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "7 > 2, so the minimum is not here or earlier — it's in the high run to the right. Move lo = mid+1.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "New range lo=4, hi=6. mid=5, nums[mid]=1. Compare to nums[hi]=2.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 5
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "1"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 < 2, so mid is already in the low run. The minimum is at mid or earlier. Move hi = mid.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "lo=4, hi=5. mid=4, nums[mid]=0. Compare to nums[hi]=1.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "0"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "0 < 1, so minimum is at mid or earlier. hi = mid = 4. Now lo == hi.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "lo == hi == 4. Loop ends. nums[4] = 0 is the minimum.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "answer",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nFindMin(nums):\n    lo = 0\n    hi = nums.Length - 1\n\n    while lo < hi:\n        mid = lo + (hi - lo) / 2\n\n        if nums[mid] > nums[hi]:\n            lo = mid + 1        // min is to the right\n        else:\n            hi = mid             // min is at mid or to the left\n\n    return nums[lo]              // lo == hi here\n```\n\nWalk through `[4,5,6,7,0,1,2]`: `lo=0, hi=6, mid=3`. `nums[3]=7 > nums[6]=2`, so the minimum is past `mid`, set `lo=4`. Now `lo=4, hi=6, mid=5`. `nums[5]=1 < nums[6]=2`, so the minimum is at `mid` or earlier, set `hi=5`. Now `lo=4, hi=5, mid=4`. `nums[4]=0 < nums[5]=1`, so `hi=4`. Now `lo==hi==4`, loop ends, return `nums[4]=0`.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Binary search for the rotation point",
+        "data": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "0",
+          "1",
+          "2"
+        ],
+        "steps": [
+          {
+            "caption": "Start with lo at index 0 and hi at index 6, spanning the whole array.",
+            "highlight": [
+              0,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "mid = 3. nums[mid]=7 is greater than nums[hi]=2, so the minimum can't be here or before — it's stuck in the high run to the right.",
+            "highlight": [
+              3,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "mid",
+                "index": 3
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "7"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "Move lo to mid+1 = 4, since indices 0..3 are ruled out.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "mid = 5. nums[mid]=1 is less than nums[hi]=2, so mid is already in the low run — the minimum is at mid or earlier.",
+            "highlight": [
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 5
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "1"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Move hi to mid = 5, keeping mid itself as a candidate.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "mid = 4. nums[mid]=0 is less than nums[hi]=1, so the minimum is at mid or earlier again.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "0"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Move hi to mid = 4. Now lo == hi == 4, so the loop stops.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Return nums[4] = 0, the minimum of the rotated array.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "answer",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 12
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic int FindMin(int[] nums) {\n    int lo = 0, hi = nums.Length - 1;\n\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n\n        if (nums[mid] > nums[hi]) {\n            // mid is in the \"high\" run, min is strictly after mid\n            lo = mid + 1;\n        } else {\n            // mid is in the \"low\" run (or is the pivot itself)\n            hi = mid;\n        }\n    }\n\n    return nums[lo]; // lo == hi, pointing at the minimum\n}\n```\n\nWhy it works: at every step you're comparing `nums[mid]` against `nums[hi]`, the rightmost element of the current window. If `nums[mid]` is bigger than `nums[hi]`, that means the array hasn't wrapped around yet between `mid` and `hi` — so the wrap point (and the minimum) must be somewhere after `mid`. Otherwise, `nums[mid] <= nums[hi]` means the segment from `mid` to `hi` is already sorted normally, so the minimum is at `mid` or to its left. Using `hi = mid` instead of `mid - 1` matters because `mid` itself might be the answer, and you never want to accidentally skip past it.\n\nThe window shrinks by roughly half every iteration, so you get `O(log n)` time and `O(1)` space, and because all elements are distinct there's no tie case to worry about.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Binary search for the rotation point",
+        "data": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "0",
+          "1",
+          "2"
+        ],
+        "steps": [
+          {
+            "caption": "Start with lo at 0 and hi at 6, spanning the whole array.",
+            "highlight": [
+              0,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "lo",
+                "value": "0"
+              },
+              {
+                "name": "hi",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "mid = 3. nums[mid]=7 is greater than nums[hi]=2, so the array hasn't wrapped yet here — the minimum is further right.",
+            "highlight": [
+              3,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 0
+              },
+              {
+                "name": "mid",
+                "index": 3
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "7"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 5
+          },
+          {
+            "caption": "Move lo to mid+1 = 4. The search window shrinks to [4,6].",
+            "highlight": [
+              4,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "lo",
+                "value": "4"
+              },
+              {
+                "name": "hi",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "mid = 5. nums[mid]=1 is less than nums[hi]=2, so this stretch is already sorted — the minimum is at mid or to its left.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 5
+              },
+              {
+                "name": "hi",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "1"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Move hi to mid = 5, not mid-1, since mid could itself be the minimum.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "lo",
+                "value": "4"
+              },
+              {
+                "name": "hi",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "mid = 4. nums[mid]=0 is less than nums[hi]=1, so the minimum is at mid or earlier.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "nums[mid]",
+                "value": "0"
+              },
+              {
+                "name": "nums[hi]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Move hi to mid = 4. Now lo == hi == 4, so the loop stops.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "lo",
+                "value": "4"
+              },
+              {
+                "name": "hi",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Return nums[lo] = 0, the minimum of the rotated array.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "lo",
+                "index": 4
+              },
+              {
+                "name": "hi",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 12
+          }
+        ]
+      }
+    }
+  ]
+}

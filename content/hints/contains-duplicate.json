@@ -1,0 +1,575 @@
+{
+  "slug": "contains-duplicate",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "What would happen if you kept a record of every number you've already seen, and checked that record before adding a new one?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Spotting a repeat while scanning once",
+        "data": [
+          "1",
+          "2",
+          "3",
+          "1"
+        ],
+        "steps": [
+          {
+            "caption": "Start with nothing seen yet.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 hasn't been seen. Remember it.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "2 hasn't been seen. Remember it too.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "3 hasn't been seen. Add it.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now we hit 1 again. Check the record first...",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 is already in the record! No need to keep scanning.",
+            "highlight": [
+              0,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is the classic \"have I seen this before\" problem, which is why it's filed under hashing. A `HashSet<int>` gives O(1) average lookup and insert, so you can walk the array once: for each number, check if it's already in the set — if yes, you found your duplicate immediately; if no, add it and move on.\n\nThat gives O(n) time and O(n) space, which beats sorting first (O(n log n) time, but O(1) extra space if you sort in place) — a fine tradeoff to mention if you want to compare approaches, but the hash set is the one to reach for here.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Contains Duplicate via HashSet",
+        "data": [
+          "1",
+          "2",
+          "3",
+          "1"
+        ],
+        "steps": [
+          {
+            "caption": "Start with an empty set of seen numbers.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 is not in seen, so add it.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "2 is not in seen, so add it.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "3 is not in seen, so add it.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 IS in seen already — we've found our duplicate.",
+            "highlight": [
+              3,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              },
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "No need to scan further — return true immediately.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction ContainsDuplicate(nums):\n    seen = empty HashSet<int>\n    for each num in nums:\n        if seen.Contains(num):\n            return true\n        seen.Add(num)\n    return false\n```\n\nWalk once, left to right. The set only ever grows; the moment a lookup succeeds, you're done — no need to finish the array.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Contains Duplicate via HashSet",
+        "data": [
+          "1",
+          "2",
+          "3",
+          "1"
+        ],
+        "steps": [
+          {
+            "caption": "Start with an empty set of seen numbers.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": -1
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "nums[0] = 1. Not in seen, so add it.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "nums[1] = 2. Not in seen, so add it.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "nums[2] = 3. Not in seen, so add it.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "nums[3] = 1. Check seen: 1 is already there!",
+            "highlight": [
+              0,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1,2,3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Found a match, so return true immediately without scanning further.",
+            "highlight": [
+              0,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic bool ContainsDuplicate(int[] nums)\n{\n    // Track every value we've already walked past.\n    var seen = new HashSet<int>();\n\n    foreach (int num in nums)\n    {\n        // If it's already in the set, we've found our duplicate.\n        if (!seen.Add(num))\n        {\n            return true;\n        }\n    }\n\n    // Made it through without a repeat.\n    return false;\n}\n```\n\n`HashSet<T>.Add` returns `false` if the value was already present, so it doubles as both the \"have I seen this?\" check and the insert — one call does both jobs.\n\nEach element is looked at once, and each hash set operation is O(1) on average, so the whole thing runs in O(n) time. The set can hold up to n values, so it's O(n) space. That's the standard tradeoff for this pattern: you spend memory to avoid the O(n log n) of sorting or the O(n²) of comparing every pair.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Contains Duplicate via HashSet",
+        "data": [
+          "1",
+          "2",
+          "3",
+          "1"
+        ],
+        "steps": [
+          {
+            "caption": "Start with an empty set. Nothing seen yet.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "num = 1. Not in seen, so add it.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "num = 2. Not in seen, so add it.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1, 2}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "num = 3. Not in seen, so add it.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1, 2, 3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "num = 1. Already in seen — Add returns false.",
+            "highlight": [
+              3,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{1, 2, 3}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Duplicate found immediately, no need to scan further.",
+            "highlight": [
+              3,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          }
+        ]
+      }
+    }
+  ]
+}

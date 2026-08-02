@@ -1,0 +1,817 @@
+{
+  "slug": "valid-anagram",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "If two words use exactly the same letters the same number of times, what happens if you tally up how often each letter appears in one, then subtract the tally from the other — what should be left at the end?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Counting letters: rat vs car",
+        "data": [
+          "r:+1",
+          "a:+1",
+          "t:+1",
+          "c:-1",
+          "a:-1",
+          "r:-1"
+        ],
+        "steps": [
+          {
+            "caption": "Go through s = \"rat\" and add 1 to each letter's count.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "r",
+                "value": "1"
+              },
+              {
+                "name": "a",
+                "value": "0"
+              },
+              {
+                "name": "t",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'a' seen, count goes up.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "r",
+                "value": "1"
+              },
+              {
+                "name": "a",
+                "value": "1"
+              },
+              {
+                "name": "t",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'t' seen, count goes up. Tally for s is now r:1, a:1, t:1.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "r",
+                "value": "1"
+              },
+              {
+                "name": "a",
+                "value": "1"
+              },
+              {
+                "name": "t",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now go through t = \"car\" and subtract 1 for each letter.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "c",
+                "value": "-1"
+              },
+              {
+                "name": "a",
+                "value": "1"
+              },
+              {
+                "name": "r",
+                "value": "1"
+              },
+              {
+                "name": "t",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'a' seen, subtract: a count drops from 1 to 0.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "c",
+                "value": "-1"
+              },
+              {
+                "name": "a",
+                "value": "0"
+              },
+              {
+                "name": "r",
+                "value": "1"
+              },
+              {
+                "name": "t",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'r' seen, subtract: r drops to 0. But 'c' is at -1 and 't' is still at 1 — not all zero, so these are not anagrams.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "c",
+                "value": "-1"
+              },
+              {
+                "name": "a",
+                "value": "0"
+              },
+              {
+                "name": "r",
+                "value": "0"
+              },
+              {
+                "name": "t",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is a frequency counting problem. Since the alphabet is fixed (lowercase a-z), you don't need a full hash map — a 26-slot array works fine.\n\nThe key insight: instead of comparing sorted strings (which costs `O(n log n)`), you can count in one pass. Walk through `s`, incrementing a counter for each letter. Walk through `t`, decrementing that same counter for each letter. If `s` and `t` are anagrams, every counter lands back on zero. If any counter isn't zero, or the lengths differ to begin with, they can't be anagrams.\n\nThis runs in `O(n)` time and `O(1)` extra space (26 slots regardless of input size), which beats sorting.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Counting letters to check anagram",
+        "data": [
+          "r",
+          "a",
+          "t",
+          " ",
+          "c",
+          "a",
+          "r"
+        ],
+        "steps": [
+          {
+            "caption": "s = 'rat'. Increment count for each letter of s.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Next letter 'a' in s, bump its count.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[a]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Last letter 't' in s, bump its count.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now process t = 'car'. Decrement count for each letter of t.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[c]",
+                "value": "-1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'a' in t: decrement count[a], back to 0.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[a]",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'r' in t: decrement count[r], back to 0.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Check all counts: count[t]=1 and count[c]=-1 are nonzero, so 'rat' and 'car' are not anagrams.",
+            "highlight": [
+              2,
+              4
+            ],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "result",
+                "value": "false"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\n1. If s.Length != t.Length: return false\n2. Create count[26] initialized to 0\n3. For each character c in s:\n       count[c - 'a'] += 1\n4. For each character c in t:\n       count[c - 'a'] -= 1\n5. For each value v in count:\n       if v != 0: return false\n6. return true\n```\n\nThe length check up front is a cheap early exit — no point counting if they can't possibly match. Steps 3 and 4 can also be fused into one loop that reads `s[i]` and `t[i]` at the same index, but keeping them separate is easier to reason about first.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Counting letters: 'rat' vs 'car'",
+        "data": [
+          "r",
+          "a",
+          "t",
+          "|",
+          "c",
+          "a",
+          "r"
+        ],
+        "steps": [
+          {
+            "caption": "Start with count[26] all zero. Walk through s = 'rat'.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "0"
+              },
+              {
+                "name": "count[a]",
+                "value": "0"
+              },
+              {
+                "name": "count[t]",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Saw 'r', increment count[r] to 1.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "1"
+              },
+              {
+                "name": "count[a]",
+                "value": "0"
+              },
+              {
+                "name": "count[t]",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Saw 'a', increment count[a] to 1.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "1"
+              },
+              {
+                "name": "count[a]",
+                "value": "1"
+              },
+              {
+                "name": "count[t]",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Saw 't', increment count[t] to 1. Now s is fully counted.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "1"
+              },
+              {
+                "name": "count[a]",
+                "value": "1"
+              },
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Now walk t = 'car'. Saw 'c' — but count[c] doesn't exist in our tally, so we add a new slot and decrement it to -1.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[c]",
+                "value": "-1"
+              },
+              {
+                "name": "count[a]",
+                "value": "1"
+              },
+              {
+                "name": "count[r]",
+                "value": "1"
+              },
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "Saw 'a', decrement count[a] to 0.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[c]",
+                "value": "-1"
+              },
+              {
+                "name": "count[a]",
+                "value": "0"
+              },
+              {
+                "name": "count[r]",
+                "value": "1"
+              },
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "Saw 'r', decrement count[r] to 0. t is fully processed now.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[c]",
+                "value": "-1"
+              },
+              {
+                "name": "count[a]",
+                "value": "0"
+              },
+              {
+                "name": "count[r]",
+                "value": "0"
+              },
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "Check the tally: count[c] = -1 and count[t] = 1, both nonzero. Not an anagram — return false.",
+            "highlight": [
+              4,
+              2
+            ],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "count[c]",
+                "value": "-1"
+              },
+              {
+                "name": "count[t]",
+                "value": "1"
+              },
+              {
+                "name": "result",
+                "value": "false"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 5
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic bool IsAnagram(string s, string t)\n{\n    if (s.Length != t.Length) return false;\n\n    int[] count = new int[26];\n\n    for (int i = 0; i < s.Length; i++)\n        count[s[i] - 'a']++;\n\n    for (int i = 0; i < t.Length; i++)\n        count[t[i] - 'a']--;\n\n    foreach (int v in count)\n        if (v != 0) return false;\n\n    return true;\n}\n```\n\nWalkthrough: the length check handles the obvious mismatch cases for free. Then `count` acts as a running ledger — each letter in `s` adds a credit, each matching letter in `t` pays it back. If `s` and `t` truly use the same letters the same number of times, every ledger entry returns to zero no matter what order the letters appeared in. Any nonzero entry means one string has a letter the other doesn't, or has it more/fewer times.\n\nTime is `O(n)` where `n` is the string length — two linear passes plus a fixed 26-element scan. Space is `O(1)` since the array size never depends on input.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Counting letters: \"rat\" vs \"car\"",
+        "data": [
+          "count[a]",
+          "count[c]",
+          "count[r]",
+          "count[t]"
+        ],
+        "steps": [
+          {
+            "caption": "Lengths match (3 and 3), so we proceed to counting instead of bailing early.",
+            "highlight": [],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "s",
+                "value": "rat"
+              },
+              {
+                "name": "t",
+                "value": "car"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Reading 'r' from s: count[r] becomes 1.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "Reading 'a' from s: count[a] becomes 1.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[a]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "Reading 't' from s: count[t] becomes 1. Done scanning s.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "Reading 'c' from t: count[c] becomes -1. This letter never appeared in s.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[c]",
+                "value": "-1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Reading 'a' from t: count[a] drops back to 0. Good so far.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[a]",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Reading 'r' from t: count[r] drops to 0. Scanning done, but count[c] is -1 and count[t] is 1.",
+            "highlight": [
+              2,
+              1,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "count[r]",
+                "value": "0"
+              },
+              {
+                "name": "count[c]",
+                "value": "-1"
+              },
+              {
+                "name": "count[t]",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Final scan finds count[c] = -1, nonzero, so we return false. 'rat' and 'car' are not anagrams.",
+            "highlight": [
+              1,
+              3
+            ],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "result",
+                "value": "false"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 14
+          }
+        ]
+      }
+    }
+  ]
+}

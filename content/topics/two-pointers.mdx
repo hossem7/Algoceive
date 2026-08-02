@@ -22,6 +22,11 @@ Start at both ends and move inward. This is the shape for palindromes, for
 pair sums in a sorted array, and for [Container With Most
 Water](/problems/container-with-most-water).
 
+<SceneFigure
+  name="two-pointers-converging"
+  caption="Step through it: each move discards a whole row of the pair table, which is why two pointers replaces a nested loop rather than just tidying one."
+/>
+
 ```csharp
 var left = 0;
 var right = s.Length - 1;

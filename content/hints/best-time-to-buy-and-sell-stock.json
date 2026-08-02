@@ -1,0 +1,816 @@
+{
+  "slug": "best-time-to-buy-and-sell-stock",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "As you walk left to right, what's the one thing you need to remember about everything you've already seen, and what does that let you compute at each new price?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Track the lowest price seen so far",
+        "data": [
+          "7",
+          "1",
+          "5",
+          "3",
+          "6",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start at day 0. Lowest price so far is 7, no profit possible yet.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "7"
+              },
+              {
+                "name": "bestProfit",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 1: price is 1, lower than 7, so this becomes the new low.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 2: price is 5. If we'd bought at 1, selling here gives profit 4.",
+            "highlight": [
+              2,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 3: price is 3, still above the low of 1, but worse than day 2's 5.",
+            "highlight": [
+              3,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 4: price is 6. Selling now beats the old best, profit becomes 5.",
+            "highlight": [
+              4,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 5: price is 4, no new low, no better profit than 5.",
+            "highlight": [
+              5,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Done. The best profit found in one pass is 5, from buying at 1 and selling at 6.",
+            "highlight": [
+              1,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is the \"track the running minimum\" pattern, a one-pass variant of two pointers where the left pointer only ever moves forward when it finds a new low.\n\nWalk through the array once, keeping the lowest price seen so far. At each day, ask: if I sold today, having bought at that lowest price, what profit would that be? Keep the best of those answers as you go.\n\nWhy this works: any profitable sale on day `i` should be paired with the cheapest buy day before `i`, not just any earlier day. So you never need to check every pair — you just need the minimum-so-far, updated as you scan.\n\nThat's O(n) time, O(1) space, instead of the O(n²) brute force of checking every buy/sell pair.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Running minimum tracks the best buy day",
+        "data": [
+          "7",
+          "1",
+          "5",
+          "3",
+          "6",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start: no price seen yet, so minSoFar is infinite and best profit is 0.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "∞"
+              },
+              {
+                "name": "bestProfit",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 0, price 7. First price seen, so it becomes the running minimum.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "7"
+              },
+              {
+                "name": "bestProfit",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 1, price 1. Cheaper than 7, so this becomes the new best buy day.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 2, price 5. Selling now against the 1 gives profit 4, better than 0.",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 3, price 3. Profit would be 2, worse than the 4 we already found, so bestProfit stays.",
+            "highlight": [
+              1,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 4, price 6. Selling against the 1 gives profit 5, the new best.",
+            "highlight": [
+              1,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Day 5, price 4. Profit would be 3, still less than 5, so nothing changes.",
+            "highlight": [
+              1,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Done. The best pairing was buy at 1, sell at 6, profit 5 — found in a single pass.",
+            "highlight": [
+              1,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "minSoFar",
+                "value": "1"
+              },
+              {
+                "name": "bestProfit",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction maxProfit(prices):\n    minPrice = prices[0]\n    best = 0\n\n    for i from 1 to len(prices)-1:\n        if prices[i] < minPrice:\n            minPrice = prices[i]        // found a cheaper buy day\n        else:\n            profit = prices[i] - minPrice\n            if profit > best:\n                best = profit           // best sale using cheapest buy so far\n\n    return best\n```\n\nThe key invariant: at every step, `minPrice` is the lowest price among all days up to and including the current one. That guarantees any profit you compute at day `i` is the best possible if you were forced to sell on that exact day.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Track running minimum, best profit",
+        "data": [
+          "7",
+          "1",
+          "5",
+          "3",
+          "6",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start: minPrice = 7 (day 0), best = 0.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "7"
+              },
+              {
+                "name": "best",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "Price is 1, lower than minPrice 7. New cheapest buy day found.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "Price is 5. Selling here after buying at 1 gives profit 4. That beats best so far.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Price is 3, not a new low, and profit 2 is worse than best 4. Nothing changes.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Price is 6. Selling here after buying at 1 gives profit 5, the new best.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Price is 4. Profit would be 3, worse than 5. Best stays at 5.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Scan finished. Best profit found is 5: buy at 1, sell at 6.",
+            "highlight": [
+              1,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 12
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic int MaxProfit(int[] prices)\n{\n    int minPrice = prices[0];\n    int best = 0;\n\n    for (int i = 1; i < prices.Length; i++)\n    {\n        if (prices[i] < minPrice)\n        {\n            // Found a cheaper day to buy — update it.\n            minPrice = prices[i];\n        }\n        else\n        {\n            // Check profit if we sold today at prices[i].\n            int profit = prices[i] - minPrice;\n            if (profit > best)\n            {\n                best = profit;\n            }\n        }\n    }\n\n    return best;\n}\n```\n\nWalkthrough with `[7,1,5,3,6,4]`:\n\n- `minPrice` starts at `7`.\n- Day 1, price `1` is cheaper, so `minPrice` becomes `1`.\n- Day 2, price `5`: profit `5 - 1 = 4`, best is now `4`.\n- Day 3, price `3`: profit `2`, not better than `4`.\n- Day 4, price `6`: profit `6 - 1 = 5`, best becomes `5`.\n- Day 5, price `4`: profit `3`, no change.\n\nFinal answer: `5`.\n\nWhy it's correct: on any day `i`, the most profitable sale is buying at the cheapest price seen strictly before that day. Tracking the running minimum means you always compare against that optimal buy day, without ever needing to look back explicitly. That's one pass, O(n) time, O(1) space — as good as it gets since you must look at every price at least once.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Track running minimum to find max profit",
+        "data": [
+          "7",
+          "1",
+          "5",
+          "3",
+          "6",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start with minPrice at day 0's price, 7. Best profit so far is 0.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "7"
+              },
+              {
+                "name": "best",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "Day 1 price is 1, cheaper than 7. New minPrice is 1 — this is now our best buy day.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "0"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Day 2 price is 5. Selling now against minPrice 1 gives profit 4. That's our new best.",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 14
+          },
+          {
+            "caption": "Day 3 price is 3. Profit would be 2, worse than 4, so best stays.",
+            "highlight": [
+              1,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 15
+          },
+          {
+            "caption": "Day 4 price is 6. Selling now against minPrice 1 gives profit 5 — new best.",
+            "highlight": [
+              1,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 14
+          },
+          {
+            "caption": "Day 5 price is 4. Profit would be 3, worse than 5, so best stays 5.",
+            "highlight": [
+              1,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 15
+          },
+          {
+            "caption": "Loop finished. The best profit found by buying at 1 and selling at 6 is 5.",
+            "highlight": [
+              1,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "minPrice",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 19
+          }
+        ]
+      }
+    }
+  ]
+}

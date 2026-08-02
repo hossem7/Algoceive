@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getHints, resetHints } from '../api/client'
-import { HINT_LEVELS, type Hint, type HintLevel, type HintModifier, type HintUsage } from '../api/types'
+import { getAuthoredHints, getHints, readAuthoredHint, resetHints } from '../api/client'
+import {
+  HINT_LEVELS,
+  type AuthoredHint,
+  type Hint,
+  type HintLevel,
+  type HintModifier,
+  type HintUsage,
+} from '../api/types'
 import type { Scene } from '../scenes/types'
 
 export type HintStatus = 'idle' | 'loading' | 'streaming' | 'error'
@@ -18,6 +25,11 @@ export function useHintStream(slug: string, getCode: () => string) {
   const [status, setStatus] = useState<HintStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [usage, setUsage] = useState<HintUsage | null>(null)
+
+  // The committed hints for this problem, keyed by level. Empty for a problem
+  // whose hints have not been authored yet, which sends every level to Claude
+  // exactly as before.
+  const [authored, setAuthored] = useState<Map<HintLevel, AuthoredHint>>(new Map())
 
   const abort = useRef<AbortController | null>(null)
 
@@ -37,6 +49,14 @@ export function useHintStream(slug: string, getCode: () => string) {
       // it just starts empty.
       .catch(() => undefined)
 
+    getAuthoredHints(slug)
+      .then((committed) => {
+        if (active) setAuthored(new Map(committed.map((hint) => [hint.level, hint])))
+      })
+      // Losing these costs money rather than correctness: every level falls
+      // through to the live path, which is what used to happen anyway.
+      .catch(() => undefined)
+
     return () => {
       active = false
       abort.current?.abort()
@@ -53,6 +73,40 @@ export function useHintStream(slug: string, getCode: () => string) {
 
   const request = useCallback(
     async (level: HintLevel, modifier?: HintModifier) => {
+      /*
+        Three ways a level can be answered, cheapest first.
+
+        A level already on screen is a re-click, not a new request. Before the
+        authored hints existed this silently billed a second call and appended a
+        duplicate below the first.
+      */
+      if (!modifier && hints.some((hint) => hint.level === level && hint.modifier === null)) {
+        return
+      }
+
+      // A committed hint costs nothing and arrives instantly. The POST records
+      // it as a conversation turn rather than fetching it — the text is already
+      // in hand — so the unlock ladder survives a reload and a later modifier
+      // knows what it is rephrasing.
+      const committed = !modifier ? authored.get(level) : undefined
+      if (committed) {
+        setError(null)
+        setHints((previous) => [
+          ...previous,
+          {
+            level,
+            modifier: null,
+            text: committed.text,
+            scene: committed.scene,
+            createdAt: new Date().toISOString(),
+          },
+        ])
+        readAuthoredHint(slug, level).catch(() => undefined)
+        return
+      }
+
+      // Everything else is genuinely per reader: a regeneration modifier, or a
+      // problem nobody has authored hints for yet.
       abort.current?.abort()
       const controller = new AbortController()
       abort.current = controller
@@ -150,7 +204,7 @@ export function useHintStream(slug: string, getCode: () => string) {
         }
       }
     },
-    [slug],
+    [slug, hints, authored],
   )
 
   const reset = useCallback(async () => {

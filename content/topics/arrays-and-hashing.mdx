@@ -63,6 +63,11 @@ map only ever holds elements strictly to the left of `i`, so any match is a
 genuine second element. Getting this ordering right is more important than any
 micro optimisation in the loop.
 
+<SceneFigure
+  name="lookup-before-insert"
+  caption="Watch the map on the second frame. It is empty at the exact moment index 0 checks for a partner — which is the only thing stopping it pairing with itself."
+/>
+
 ## When it does not apply
 
 Hashing destroys order and it destroys ranges. If the question involves

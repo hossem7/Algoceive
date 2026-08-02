@@ -1,0 +1,1017 @@
+{
+  "slug": "maximum-subarray",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "At each position, ask: is it better to extend the running subarray, or does the running sum drag so much that starting fresh right here beats carrying it forward?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Running sum vs fresh start",
+        "data": [
+          "-2",
+          "1",
+          "-3",
+          "4",
+          "-1",
+          "2",
+          "1",
+          "-5",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start at -2. Running sum is -2, best so far is -2.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "-2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 comes next. -2+1=-1 is worse than just starting at 1, so reset cur to 1.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "-3 comes next. 1-3=-2, still better than starting fresh at -3, so keep extending.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "4 comes next. -2+4=2 beats starting fresh at 4, so extend again.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "2"
+              },
+              {
+                "name": "best",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "-1 comes next. 2-1=1, still positive, worth carrying forward.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "2 comes next. 1+2=3, new best.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "3"
+              },
+              {
+                "name": "best",
+                "value": "3"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 comes next. 3+1=4, another new best.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "4"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "-5 comes next. 4-5=-1, drags us down but still better than nothing yet.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "-1"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "4 comes next. -1+4=3 vs starting fresh at 4 — fresh start wins here.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "4"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is Kadane's algorithm, a 1D DP in disguise. Define `cur` as the best sum of a subarray *ending exactly at index i*. Then `cur[i] = max(nums[i], cur[i-1] + nums[i])` — either this element starts a new subarray, or it extends the previous best-ending-here subarray. The answer is the max of `cur[i]` over all i.\n\nYou only ever need the previous `cur` value, not a whole array, so you can collapse it to two running variables: one tracking the best-ending-here sum, one tracking the best-seen-so-far. That's O(n) time, O(1) space — one pass, no nested loops.\n\nThe key insight: once `cur` goes negative, it can never help a future subarray, so you're free to reset it to the next element and start over.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Kadane's algorithm: best sum ending here",
+        "data": [
+          "-2",
+          "1",
+          "-3",
+          "4",
+          "-1",
+          "2",
+          "1",
+          "-5",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start at -2. It's the only option so far: cur = -2, best = -2.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "-2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "1 alone beats (-2 + 1 = -1), so restart here: cur = 1.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "cur + (-3) = -2, worse than starting fresh at -3? No: -2 > -3, so we keep extending: cur = -2.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "4 alone beats (-2 + 4 = 2)? No, 2 < 4... actually extending gives 2, starting fresh gives 4. Fresh wins: cur = 4.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "4"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Extend: cur + (-1) = 3, better than starting fresh at -1. cur = 3.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "3"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Extend: cur + 2 = 5, beats starting fresh at 2. cur = 5, new best!",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Extend: cur + 1 = 6, still climbing. New best = 6.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "6"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Extend: cur + (-5) = 1. Best stays 6, we just carry a smaller cur forward.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Extend: cur + 4 = 5, still less than 6. Final answer: best = 6.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "cur",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction MaxSubArray(nums):\n    curSum = nums[0]\n    best   = nums[0]\n\n    for i from 1 to len(nums)-1:\n        curSum = max(nums[i], curSum + nums[i])\n        best   = max(best, curSum)\n\n    return best\n```\n\nWalk through it: `curSum` answers \"what's the best subarray sum ending right here?\" Each step you decide whether adding `nums[i]` to what you were carrying still beats just starting over at `nums[i]`. `best` just remembers the highest `curSum` you've seen at any point, since the overall best subarray can end anywhere.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Kadane's Algorithm walkthrough",
+        "data": [
+          "-2",
+          "1",
+          "-3",
+          "4",
+          "-1",
+          "2",
+          "1",
+          "-5",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start at index 0. curSum and best both begin at -2, the only option so far.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "-2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "nums[1]=1. Continuing gives -2+1=-1, but starting fresh gives 1. Fresh wins, so curSum resets to 1.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "nums[2]=-3. Continuing gives 1+(-3)=-2, which beats starting fresh at -3. curSum becomes -2, but best stays at 1.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "nums[3]=4. Continuing gives -2+4=2, but starting fresh at 4 is better. curSum resets to 4, and that becomes the new best.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "4"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "nums[4]=-1. Continuing gives 4+(-1)=3, better than starting fresh at -1. curSum becomes 3.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "3"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "nums[5]=2. Continuing gives 3+2=5, the best subarray so far ending here. best updates to 5.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "nums[6]=1. Continuing gives 5+1=6, a new high. best updates to 6.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "6"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "nums[7]=-5. Continuing gives 6+(-5)=1, still beats starting fresh at -5. curSum drops to 1, best stays 6.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "nums[8]=4. Continuing gives 1+4=5, less than the best of 6 already found. Final answer stays 6.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic int MaxSubArray(int[] nums) {\n    // curSum = best sum of a subarray ending exactly at the current index\n    int curSum = nums[0];\n    // best = best sum seen so far, across all ending positions\n    int best = nums[0];\n\n    for (int i = 1; i < nums.Length; i++) {\n        // either extend the running subarray, or start fresh at nums[i]\n        curSum = Math.Max(nums[i], curSum + nums[i]);\n        // track the best ending-here value we've encountered\n        best = Math.Max(best, curSum);\n    }\n\n    return best;\n}\n```\n\nWalkthrough with `[-2,1,-3,4,-1,2,1,-5,4]`:\n\n- `curSum` starts at `-2`, `best` at `-2`.\n- At `1`: extending gives `-2+1=-1`, starting fresh gives `1`. Fresh wins, `curSum=1`, `best=1`.\n- At `-3`: extend gives `1-3=-2`, fresh gives `-3`. Extend wins, `curSum=-2`. `best` stays `1`.\n- At `4`: extend gives `-2+4=2`, fresh gives `4`. Fresh wins, `curSum=4`, `best=4`.\n- At `-1`: extend gives `3`, fresh gives `-1`. Extend wins, `curSum=3`.\n- At `2`: extend gives `5`, `curSum=5`, `best=5`.\n- At `1`: extend gives `6`, `curSum=6`, `best=6`.\n- At `-5`: extend gives `1`, `curSum=1`.\n- At `4`: extend gives `5`, fresh gives `4`. Extend wins, `curSum=5`. `best` stays `6`.\n\nFinal answer: `6`, matching `[4,-1,2,1]`.\n\nWhy it works: any optimal subarray has some rightmost end index `j`. `curSum` at step `j` is exactly the best sum of *any* subarray ending at `j`, because the recurrence considers both \"extend the best-ending-at-`j-1`\" and \"restart here\" — and restarting is only ever chosen when carrying the previous sum would make things worse, never better. So `best` catches the true maximum once we pass its ending index.\n\nCost: one pass, O(n) time, O(1) extra space — no arrays, no nested loops, safe for `10^5` elements.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Kadane's Algorithm: running sum vs. best",
+        "data": [
+          "-2",
+          "1",
+          "-3",
+          "4",
+          "-1",
+          "2",
+          "1",
+          "-5",
+          "4"
+        ],
+        "steps": [
+          {
+            "caption": "Start: curSum and best both equal nums[0] = -2.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "-2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 3
+          },
+          {
+            "caption": "At 1: extending gives -2+1=-1, starting fresh gives 1. Fresh wins.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At -3: extending gives 1-3=-2, fresh gives -3. Extend wins, best unchanged.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "-2"
+              },
+              {
+                "name": "best",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At 4: extending gives -2+4=2, fresh gives 4. Fresh wins, new best.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "4"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At -1: extending gives 4-1=3, fresh gives -1. Extend wins.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "3"
+              },
+              {
+                "name": "best",
+                "value": "4"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At 2: extending gives 3+2=5, beats fresh. curSum=5, new best.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "5"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At 1: extending gives 5+1=6, new best of 6.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "6"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At -5: extending gives 6-5=1, still beats fresh (-5). best stays 6.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "1"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "At 4: extending gives 1+4=5, fresh gives 4. Extend wins but doesn't beat best=6.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Final answer: best = 6, from subarray [4,-1,2,1].",
+            "highlight": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 9
+              }
+            ],
+            "vars": [
+              {
+                "name": "curSum",
+                "value": "5"
+              },
+              {
+                "name": "best",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 11
+          }
+        ]
+      }
+    }
+  ]
+}

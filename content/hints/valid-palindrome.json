@@ -1,0 +1,774 @@
+{
+  "slug": "valid-palindrome",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "Instead of building a whole cleaned-up string first, ask yourself: could you walk from both ends of the original string at once, just skipping over anything that isn't a letter or digit as you go?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two pointers skipping junk characters",
+        "data": [
+          "A",
+          " ",
+          "c",
+          ",",
+          "a"
+        ],
+        "steps": [
+          {
+            "caption": "L and R start at the two ends of the string.",
+            "highlight": [
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'A' and 'a' are both letters, so compare them (case-insensitively) and they match.",
+            "highlight": [
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "match",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Move both pointers inward.",
+            "highlight": [
+              1,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "L is on a space, not a letter or digit, so skip it forward.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "R is on a comma, not a letter or digit, so skip it backward.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Pointers meet at the same cell — everything matched, so it's a palindrome.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is a classic two-pointer problem. You keep a pointer `L` starting at the beginning and `R` starting at the end, and walk them toward each other.\n\nAt each step, if `s[L]` isn't a letter or digit, skip it by moving `L` forward — don't compare it. Same for `R`: if `s[R]` isn't alphanumeric, move it backward. Once both pointers sit on actual letters/digits, lowercase both and compare. If they differ, it's not a palindrome — stop immediately. If they match, move both pointers inward and keep going.\n\nThis avoids building a new cleaned string, so you do the whole check in one pass with O(1) extra space instead of O(n). It finishes when `L` meets or passes `R`.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two pointers skipping non-alphanumerics",
+        "data": [
+          "a",
+          "",
+          "m",
+          "a",
+          "n"
+        ],
+        "steps": [
+          {
+            "caption": "L and R start at the two ends of the cleaned view.",
+            "highlight": [
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "s[L]='a' and s[R]='n' are both letters, so we compare them directly. They don't match... wait, actually this example is symmetric, so they match.",
+            "highlight": [
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "match",
+                "value": "a==a"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Match found, so move both pointers inward.",
+            "highlight": [
+              1,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Position 1 is a comma-like non-alphanumeric character, so L skips forward without comparing.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "skip",
+                "value": "L was punctuation"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now s[L]='m' and s[R]='a'. Compare after lowercasing both.",
+            "highlight": [
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "compare",
+                "value": "m vs a"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "They differ, so we can stop right here and return false — no need to finish cleaning the whole string.",
+            "highlight": [
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "false"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "If every comparison had matched, L and R would eventually cross and we'd return true.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "pointers crossed => true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction IsPalindrome(s):\n    L = 0\n    R = length(s) - 1\n\n    while L < R:\n        while L < R and not isAlphanumeric(s[L]):\n            L = L + 1\n        while L < R and not isAlphanumeric(s[R]):\n            R = R - 1\n\n        if lower(s[L]) != lower(s[R]):\n            return false\n\n        L = L + 1\n        R = R - 1\n\n    return true\n```\n\nWalk through it: the inner `while` loops are the \"skip junk\" step — they let `L` and `R` glide past spaces, commas, colons, whatever, without ever comparing them. Only once both pointers land on a real letter or digit do you compare. One mismatch anywhere means false. If the pointers cross without a mismatch, it's a palindrome.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two pointers skipping non-alphanumeric chars",
+        "data": [
+          "a",
+          "m",
+          ",",
+          "a",
+          "n",
+          " ",
+          "a",
+          "m",
+          "a"
+        ],
+        "steps": [
+          {
+            "caption": "Start L at the front, R at the back.",
+            "highlight": [
+              0,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "s[L] is 'a', already alphanumeric. s[R] is 'a' too. Compare them: match.",
+            "highlight": [
+              0,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "s[L]",
+                "value": "a"
+              },
+              {
+                "name": "s[R]",
+                "value": "a"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Move both pointers inward after the match.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          },
+          {
+            "caption": "s[L] is 'm', s[R] is 'm'. Both alphanumeric, and they match.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "s[L]",
+                "value": "m"
+              },
+              {
+                "name": "s[R]",
+                "value": "m"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Move inward again.",
+            "highlight": [
+              2,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          },
+          {
+            "caption": "s[L] is ',' — not alphanumeric, so skip it by moving L forward.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "Now s[L] is 'a', alphanumeric. s[R] is 'a' too (space at index 5 gets skipped next). Compare: match.",
+            "highlight": [
+              3,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 3
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "s[L]",
+                "value": "a"
+              },
+              {
+                "name": "s[R]",
+                "value": "a"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Move inward. L is now 4, R is now 5. L < R still holds so we keep going, but on the next skip step R will pass the space and pointers will meet.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 4
+              },
+              {
+                "name": "R",
+                "index": 5
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          },
+          {
+            "caption": "Pointers effectively meet — no mismatch was ever found, so the string reads as a palindrome once junk is ignored.",
+            "highlight": [
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 4
+              },
+              {
+                "name": "R",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 15
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic bool IsPalindrome(string s) {\n    int L = 0, R = s.Length - 1;\n\n    while (L < R) {\n        // skip non-alphanumeric chars from the left\n        while (L < R && !char.IsLetterOrDigit(s[L])) {\n            L++;\n        }\n        // skip non-alphanumeric chars from the right\n        while (L < R && !char.IsLetterOrDigit(s[R])) {\n            R--;\n        }\n\n        // compare case-insensitively\n        if (char.ToLower(s[L]) != char.ToLower(s[R])) {\n            return false;\n        }\n\n        L++;\n        R--;\n    }\n\n    return true;\n}\n```\n\nWhy it works: a palindrome is defined only over the letters and digits, so anything else is just noise to step over. By pointing `L` at the front and `R` at the back and sliding each one inward until it lands on real content, you never need to materialize a cleaned string — the \"cleaning\" happens lazily, one character at a time, right where you need it.\n\nEach comparison either confirms a match (both pointers move in) or immediately proves the string isn't a palindrome (early exit). The pointers only move toward each other, so the whole scan is `O(n)` time, and since you're not allocating a new string, it's `O(1)` extra space — a nice improvement over building a cleaned copy first.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two pointers skipping junk in \"A man, a plan...\"",
+        "data": [
+          "A",
+          " ",
+          "m",
+          "a",
+          "n",
+          ",",
+          " ",
+          "a"
+        ],
+        "steps": [
+          {
+            "caption": "L starts at index 0 ('A'), R starts at index 7 ('a'). Both are letters, so no skipping needed yet.",
+            "highlight": [
+              0,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "'A' lowercased is 'a', matches 'a'. Move both pointers inward.",
+            "highlight": [
+              0,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "match",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          },
+          {
+            "caption": "L is now at index 1, a space. Not alphanumeric, so skip it.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 5
+          },
+          {
+            "caption": "L moved to index 2 ('m'), a real letter. Stop skipping on the left.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 5
+          },
+          {
+            "caption": "R is at index 6, also a space. Skip it too.",
+            "highlight": [
+              6
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "R moved to index 5, a comma. Still not alphanumeric, keep skipping.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 5
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "R moved to index 4 ('n'), a real letter. Stop skipping on the right.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Compare 'm' and 'n': they differ, so return false immediately.",
+            "highlight": [
+              2,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "match",
+                "value": "false"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 14
+          }
+        ]
+      }
+    }
+  ]
+}

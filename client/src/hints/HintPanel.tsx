@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   HINT_LEVELS,
   HINT_MODIFIERS,
@@ -43,11 +44,33 @@ export function HintPanel({
   const { hints, streaming, status, error, usage, request, stop, reset, unlockedLevel } =
     useHintStream(slug, getCode)
 
+  const [expanded, setExpanded] = useState(false)
+
   const busy = status === 'loading' || status === 'streaming'
   const unlockedIndex = HINT_LEVELS.indexOf(unlockedLevel)
   const latest = streaming ?? hints[hints.length - 1]
 
-  return (
+  // Escape closes, which is what every other overlay on the web does. Bound
+  // only while open so it cannot swallow the key from the editor.
+  useEffect(() => {
+    if (!expanded) return
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false)
+    }
+
+    document.addEventListener('keydown', onKey)
+    // Stop the page behind the overlay scrolling with the wheel.
+    const { overflow } = document.body.style
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+    }
+  }, [expanded])
+
+  const panel = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-line px-3 py-2">
         <h2 className="text-sm font-medium text-ink">Hints</h2>
@@ -62,10 +85,11 @@ export function HintPanel({
               Start over
             </button>
           )}
+          <ExpandButton expanded={expanded} onClick={() => setExpanded((open) => !open)} />
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3">
+      <div className={`min-h-0 flex-1 overflow-y-auto ${expanded ? 'space-y-10 p-6' : 'space-y-6 p-3'}`}>
         {hints.length === 0 && !streaming && !error && (
           <p className="text-sm text-ink-muted">
             Stuck? Start with a nudge. Each level tells you a little more, and every one comes with
@@ -74,10 +98,10 @@ export function HintPanel({
         )}
 
         {hints.map((hint, index) => (
-          <HintBlock key={index} hint={hint} />
+          <HintBlock key={index} hint={hint} split={expanded} />
         ))}
 
-        {streaming && <HintBlock hint={streaming} streaming />}
+        {streaming && <HintBlock hint={streaming} streaming split={expanded} />}
 
         {status === 'loading' && (
           <p className="font-mono text-xs text-ink-faint">Thinking...</p>
@@ -137,6 +161,70 @@ export function HintPanel({
       </div>
     </div>
   )
+
+  if (!expanded) {
+    return panel
+  }
+
+  /*
+    Full screen rather than a centred dialog, because the thing being expanded
+    is a solution listing beside its animation and both want real width.
+
+    Portalled to the body rather than rendered in place: the panel lives inside
+    a pane that scrolls, and a `fixed` child of a scrolling, transformed, or
+    z-indexed ancestor is not reliably fixed to the viewport. Going through the
+    body sidesteps every one of those cases.
+  */
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Hints"
+      className="fixed inset-0 z-50 flex flex-col bg-surface"
+    >
+      {panel}
+    </div>,
+    document.body,
+  )
+}
+
+/**
+ * Two arrows out, or two arrows in. Drawn inline because this is the only icon
+ * in the app and a dependency for one glyph is a poor trade.
+ */
+function ExpandButton({ expanded, onClick }: { expanded: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={expanded ? 'Collapse hints (Esc)' : 'Expand hints'}
+      aria-label={expanded ? 'Collapse hints' : 'Expand hints'}
+      className="rounded p-1 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className="size-3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {expanded ? (
+          <>
+            <path d="M9.5 6.5h4M9.5 6.5v-4M9.5 6.5 14 2" />
+            <path d="M6.5 9.5h-4M6.5 9.5v4M6.5 9.5 2 14" />
+          </>
+        ) : (
+          <>
+            <path d="M10 2h4v4M14 2l-4.5 4.5" />
+            <path d="M6 14H2v-4M2 14l4.5-4.5" />
+          </>
+        )}
+      </svg>
+    </button>
+  )
 }
 
 function LevelButton({
@@ -162,7 +250,23 @@ function LevelButton({
   )
 }
 
-function HintBlock({ hint, streaming }: { hint: Hint; streaming?: boolean }) {
+/**
+ * One hint: its prose, and the animation that goes with it.
+ *
+ * `split` puts the two side by side, which is only ever right in the expanded
+ * view. It is driven by that state rather than by a viewport breakpoint because
+ * the collapsed panel is a narrow column on what is usually a wide screen — a
+ * `lg:` rule would fire there and wreck it.
+ */
+function HintBlock({
+  hint,
+  streaming,
+  split,
+}: {
+  hint: Hint
+  streaming?: boolean
+  split?: boolean
+}) {
   // Each hint owns the highlight for its own code block, so several hints can
   // sit in the scroll without their animations fighting over one marker.
   const [codeLine, setCodeLine] = useState(0)
@@ -183,15 +287,25 @@ function HintBlock({ hint, streaming }: { hint: Hint; streaming?: boolean }) {
         )}
       </div>
 
-      <HintMarkdown highlightLine={codeLine}>{hint.text}</HintMarkdown>
-
-      {/* The scene arrives as its own block after the prose has streamed, so
-          this simply appears when it is ready. */}
-      {hint.scene && (
-        <div className="mt-4">
-          <Player scene={hint.scene} onStepChange={handleStep} />
+      {/* Code gets the wider column: a C# listing is long lines, while an array
+          animation is compact and mostly vertical. */}
+      <div className={split ? 'grid items-start gap-8 xl:grid-cols-[3fr_2fr]' : undefined}>
+        {/* min-w-0 or a long line in a code block blows the column out rather
+            than scrolling inside it, which grid children do by default. */}
+        <div className="min-w-0">
+          <HintMarkdown highlightLine={codeLine}>{hint.text}</HintMarkdown>
         </div>
-      )}
+
+        {/* The scene arrives as its own block after the prose has streamed, so
+            this simply appears when it is ready. Sticky in the split layout, so
+            stepping the animation keeps the highlighted line in view instead of
+            scrolling away from the code it is pointing at. */}
+        {hint.scene && (
+          <div className={split ? 'min-w-0 xl:sticky xl:top-0' : 'mt-4'}>
+            <Player scene={hint.scene} onStepChange={handleStep} />
+          </div>
+        )}
+      </div>
 
       {streaming && !hint.scene && hint.text.length > 0 && (
         <p className="mt-3 font-mono text-xs text-ink-faint">Drawing the animation...</p>

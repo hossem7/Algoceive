@@ -43,6 +43,11 @@ return -1;
 overflow when both indices are large. It rarely matters at interview sizes,
 but it costs nothing and it is the version people expect to see.
 
+<SceneFigure
+  name="binary-search-halving"
+  caption="The shaded span is what is still a candidate. Each comparison discards half of it, which is the whole reason a million elements take twenty steps."
+/>
+
 ## Searching for a boundary
 
 More often you do not want an exact match, you want the first element

@@ -1,0 +1,779 @@
+{
+  "slug": "longest-substring-without-repeating-characters",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "If you scan left to right and hit a character you've already seen inside your current window, do you really need to restart from scratch — or can you just shrink the window from the left until that duplicate is gone?",
+      "scene": {
+        "sceneType": "slidingWindow",
+        "title": "Shrinking on a repeat",
+        "data": [
+          "p",
+          "w",
+          "w",
+          "k",
+          "e",
+          "w"
+        ],
+        "steps": [
+          {
+            "caption": "Start growing the window at 'p'.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": 0,
+            "windowEnd": 0,
+            "codeLine": 0
+          },
+          {
+            "caption": "Add 'w'. No repeats yet, window is 'pw'.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": 0,
+            "windowEnd": 1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Next char is 'w' again — already inside the window!",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": 0,
+            "windowEnd": 2,
+            "codeLine": 0
+          },
+          {
+            "caption": "Shrink from the left until the old 'w' leaves the window.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": 1,
+            "windowEnd": 2,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now window is just 'w', duplicate gone. Keep growing.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": 2,
+            "windowEnd": 3,
+            "codeLine": 0
+          },
+          {
+            "caption": "Add 'e' and 'w' again forces another shrink — but window 'wke' has length 3, the best so far.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": 2,
+            "windowEnd": 4,
+            "codeLine": 0
+          },
+          {
+            "caption": "Final 'w' repeats what's at index 2, so left jumps past it.",
+            "highlight": [
+              5
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 3
+              },
+              {
+                "name": "R",
+                "index": 5
+              }
+            ],
+            "vars": [],
+            "windowStart": 3,
+            "windowEnd": 5,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is a variable-size sliding window. You keep two pointers, `left` and `right`, marking a window that currently has no repeats. You grow `right` one character at a time; each time, check if that character is already in your window.\n\nThe efficient way to check \"already in window\" is a dictionary mapping character → the last index it was seen at. When you see a repeat, you don't restart the whole window — you just jump `left` to one past that character's last seen position (but never move `left` backwards, in case the earlier occurrence is outside the current window already).\n\nAt every step, the current window length is `right - left + 1`, and you track the max of that as you go.\n\nThis is O(n) time since each pointer only moves forward, and O(min(n, alphabet size)) space for the dictionary — much better than checking every substring, which would be O(n²) or worse.",
+      "scene": {
+        "sceneType": "slidingWindow",
+        "title": "Longest substring without repeats: pwwkew",
+        "data": [
+          "p",
+          "w",
+          "w",
+          "k",
+          "e",
+          "w"
+        ],
+        "steps": [
+          {
+            "caption": "Start with left=0, right=0. Window is just 'p', no repeats seen yet.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "1"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 0,
+            "codeLine": 0
+          },
+          {
+            "caption": "right moves to 'w'. Not in window, add it. Window is 'pw', length 2.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 1,
+            "codeLine": 0
+          },
+          {
+            "caption": "right moves to index 2, another 'w'. This duplicates the 'w' already in our window.",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 2,
+            "codeLine": 0
+          },
+          {
+            "caption": "Shrink from the left: jump left past the previous 'w' at index 1, so left becomes 2.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 2,
+            "codeLine": 0
+          },
+          {
+            "caption": "right moves to 'k'. Not in window, window is 'wk', length 2.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 3,
+            "codeLine": 0
+          },
+          {
+            "caption": "right moves to 'e'. Not in window, window is 'wke', length 3. New max!",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 4,
+            "codeLine": 0
+          },
+          {
+            "caption": "right moves to 'w' at index 5. That duplicates the 'w' at index 2, which is inside our window.",
+            "highlight": [
+              2,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 2
+              },
+              {
+                "name": "R",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 5,
+            "codeLine": 0
+          },
+          {
+            "caption": "Shrink left past index 2, so left becomes 3. Window is now 'kew', length 3. maxLen stays 3.",
+            "highlight": [
+              3,
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 3
+              },
+              {
+                "name": "R",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 3,
+            "windowEnd": 5,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction LengthOfLongestSubstring(s):\n    lastSeen = empty map (char -> index)\n    left = 0\n    maxLen = 0\n\n    for right in 0..s.length-1:\n        c = s[right]\n        if lastSeen contains c AND lastSeen[c] >= left:\n            left = lastSeen[c] + 1        // shrink window past the duplicate\n        lastSeen[c] = right               // record/update this char's position\n        maxLen = max(maxLen, right - left + 1)\n\n    return maxLen\n```\n\nKey detail: the `>= left` check matters. If a character was seen before but that occurrence is already outside the current window, you don't need to move `left` at all — otherwise you could accidentally shrink a window that's already valid.",
+      "scene": {
+        "sceneType": "slidingWindow",
+        "title": "Longest Substring Without Repeating Characters — \"pwwkew\"",
+        "data": [
+          "p",
+          "w",
+          "w",
+          "k",
+          "e",
+          "w"
+        ],
+        "steps": [
+          {
+            "caption": "right=0, char 'p' not seen. Window is [0,0], length 1.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "1"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 0,
+            "codeLine": 6
+          },
+          {
+            "caption": "right=1, char 'w' not seen. Window is [0,1], length 2.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 1,
+            "codeLine": 6
+          },
+          {
+            "caption": "right=2, char 'w' seen at index 1, which is inside window. Move left to 2.",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 2,
+            "codeLine": 8
+          },
+          {
+            "caption": "right=3, char 'k' not seen. Window is [2,3], length 2.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 3,
+            "codeLine": 6
+          },
+          {
+            "caption": "right=4, char 'e' not seen. Window is [2,4], length 3. New max!",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 4,
+            "codeLine": 10
+          },
+          {
+            "caption": "right=5, char 'w' last seen at index 2, but that's before left=2... wait it equals left, so it's inside window. Move left to 3.",
+            "highlight": [
+              2,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 3
+              },
+              {
+                "name": "right",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 3,
+            "windowEnd": 5,
+            "codeLine": 8
+          },
+          {
+            "caption": "Window is now [3,5], length 3. Max stays 3 — answer is 3, matching 'wke'.",
+            "highlight": [
+              3,
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 3
+              },
+              {
+                "name": "right",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 3,
+            "windowEnd": 5,
+            "codeLine": 10
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic int LengthOfLongestSubstring(string s)\n{\n    var lastSeen = new Dictionary<char, int>();\n    int left = 0;\n    int maxLen = 0;\n\n    for (int right = 0; right < s.Length; right++)\n    {\n        char c = s[right];\n\n        // If we've seen c before, and that occurrence is inside\n        // our current window, jump left past it.\n        if (lastSeen.TryGetValue(c, out int prevIndex) && prevIndex >= left)\n        {\n            left = prevIndex + 1;\n        }\n\n        lastSeen[c] = right;\n        maxLen = Math.Max(maxLen, right - left + 1);\n    }\n\n    return maxLen;\n}\n```\n\nWalkthrough: `right` scans forward once, character by character. `lastSeen` tells you the most recent index a character appeared at. If that index falls inside `[left, right)`, it's a genuine duplicate in your current window, so `left` snaps to just after it — no need to slide one step at a time. Every position updates `maxLen` with the current window size `right - left + 1`.\n\nBoth pointers only ever move forward, so the whole scan is O(n) time. The dictionary holds at most one entry per distinct character, so space is O(min(n, alphabet size)).\n\nThe subtlety that trips people up is the `prevIndex >= left` guard: without it, a stale entry from far outside the current window (already excluded) would wrongly yank `left` forward, shrinking a window that was actually fine.",
+      "scene": {
+        "sceneType": "slidingWindow",
+        "title": "Longest Substring Without Repeating Characters — \"pwwkew\"",
+        "data": [
+          "p",
+          "w",
+          "w",
+          "k",
+          "e",
+          "w"
+        ],
+        "steps": [
+          {
+            "caption": "right=0, char 'p' is new. Window is just 'p', length 1.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "1"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 0,
+            "codeLine": 8
+          },
+          {
+            "caption": "right=1, char 'w' is new. Window 'pw', length 2.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 0,
+            "windowEnd": 1,
+            "codeLine": 8
+          },
+          {
+            "caption": "right=2, char 'w' again — last seen at index 1, which is inside the window. Snap left to 2.",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 2,
+            "codeLine": 14
+          },
+          {
+            "caption": "right=3, char 'k' is new. Window 'wk', length 2.",
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 3
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "2"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 3,
+            "codeLine": 19
+          },
+          {
+            "caption": "right=4, char 'e' is new. Window 'wke', length 3 — new max.",
+            "highlight": [
+              4
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 4
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 2,
+            "windowEnd": 4,
+            "codeLine": 19
+          },
+          {
+            "caption": "right=5, char 'w' seen before at index 2, but that's before left=2... actually equal, so it's inside window. Snap left to 3.",
+            "highlight": [
+              2,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 3
+              },
+              {
+                "name": "right",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 3,
+            "windowEnd": 5,
+            "codeLine": 14
+          },
+          {
+            "caption": "Window is now 'kew', length 3. Max length stays 3.",
+            "highlight": [
+              3,
+              4,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 3
+              },
+              {
+                "name": "right",
+                "index": 5
+              }
+            ],
+            "vars": [
+              {
+                "name": "maxLen",
+                "value": "3"
+              }
+            ],
+            "windowStart": 3,
+            "windowEnd": 5,
+            "codeLine": 19
+          }
+        ]
+      }
+    }
+  ]
+}

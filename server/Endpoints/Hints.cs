@@ -62,6 +62,66 @@ public static class HintEndpoints
             await db.HintTurns.Where(t => t.ProblemSlug == slug).ExecuteDeleteAsync(ct);
             return Results.NoContent();
         }).WithName("ResetHints");
+
+        // Records a committed hint as a conversation turn. The client could just
+        // render the authored text and skip the server entirely, but then two
+        // things break: the unlock ladder reads from this table, so progress
+        // would vanish on reload, and a later "explain that again, simpler" would
+        // reach Claude with no idea what it is simplifying.
+        group.MapPost("/{level}", async (
+            string slug,
+            string level,
+            ContentStore content,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var problem = content.Find(slug);
+            if (problem is null)
+            {
+                return Results.NotFound(new { error = $"No problem with slug '{slug}'." });
+            }
+
+            var authored = content.AuthoredHints(slug)
+                .FirstOrDefault(h => string.Equals(h.Level, level, StringComparison.Ordinal));
+
+            if (authored is null)
+            {
+                return Results.NotFound(
+                    new { error = $"No authored '{level}' hint for '{slug}'." });
+            }
+
+            var history = await db.HintTurns
+                .Where(t => t.ProblemSlug == slug)
+                .OrderBy(t => t.Ordinal)
+                .ToListAsync(ct);
+
+            // Reading a level twice is a re-click, not a second hint. Hand back
+            // what was already recorded so the panel stays idempotent.
+            var existing = history.FirstOrDefault(t =>
+                t.Role == "assistant" && t.Level == level && t.Modifier is null);
+
+            if (existing is not null)
+            {
+                return Results.Ok(ToResponse(existing));
+            }
+
+            var prompt = BuildUserTurn(
+                problem,
+                new HintRequest(slug, level, null, null),
+                isFirstTurn: history.Count == 0);
+
+            var scene = authored.Scene;
+            await Persist(
+                db,
+                new HintRequest(slug, level, null, null),
+                prompt,
+                authored.Text,
+                scene,
+                history.Count,
+                ct);
+
+            return Results.Ok(new HintResponse(level, null, authored.Text, scene, DateTimeOffset.UtcNow));
+        }).WithName("ReadAuthoredHint");
     }
 
     private static async Task<IResult> StreamHint(

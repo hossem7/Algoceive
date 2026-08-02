@@ -109,12 +109,30 @@ a scene reaches the client, and clamps rather than throwing.
 
 ## Claude integration
 
-Package: `Anthropic`. Model: `claude-opus-5`.
+Package: `Anthropic`. Model: `claude-sonnet-5`.
+
+Opus 5 was the original choice and the first billed run priced it: five requests
+on Two Sum, the four levels plus one regeneration, came to $0.28. Output was 84%
+of that, so prompt caching could never have been the lever — the cached prefix
+is 2809 tokens against 9515 tokens generated. Sonnet 5 does the same work for
+roughly 40% of the cost and needs no other change, because it takes the same
+adaptive thinking, the same effort ladder, and the same strict tool.
+
+Not Haiku 4.5, which is cheaper still. Its minimum cacheable prefix is 4096
+tokens and the tutor prompt is under that, so caching would stop working
+silently rather than failing loudly, and the whole cost model in this section
+would quietly become fiction. It also predates adaptive thinking and the effort
+parameter. Sonnet 5's minimum is 1024, well under the prompt.
+
+One model per conversation, whatever the choice. Splitting by level — a cheap
+model for the nudge, an expensive one for the solution — looks obvious and does
+not work: caches are model scoped, all four levels of a problem share one
+conversation, and every switch would mean a cold cache and a fresh write.
 
 ```csharp
 var parameters = new MessageCreateParams
 {
-    Model = "claude-opus-5",
+    Model = "claude-sonnet-5",
     MaxTokens = 8000,
     Thinking = new ThinkingConfigAdaptive(),
     OutputConfig = new OutputConfig { Effort = Effort.Medium },
@@ -209,12 +227,31 @@ SlidingWindowScene first, and get one problem looking genuinely good before
 adding the other six renderers. Then hint levels, regeneration, conversation
 persistence, and the synchronized code line highlight.
 
-In progress. Everything above is built and compiles: SceneValidator, the
-cached prompt, the strict tool, `/api/hint` streaming SSE, the four levels with
-regeneration modifiers, conversation persistence in SQLite, the Player with the
-two renderers, and the hint panel wired into the problem page as a tab beside
-the editor. Not yet done: unit tests on SceneValidator and the playback
-reducer, and no run against the real API, because no key is set yet.
+Built and verified against the real API. SceneValidator, the cached prompt, the
+strict tool, `/api/hint` streaming SSE, the four levels with regeneration
+modifiers, conversation persistence in SQLite, the Player with the two
+renderers, and the hint panel wired into the problem page as a tab beside the
+editor. SceneValidator and the playback reducer now have unit tests, 30 xUnit
+cases and 25 Vitest cases.
+
+The first end to end run went through all four levels on Two Sum plus one
+`analogy` regeneration. Prose streamed, every response called `render_scene`
+exactly once, and no scene needed clamping. The cost model holds: 2809 tokens
+of cache write on the first request, then a 2809 token cache read on every
+one after it, so the system prefix is byte stable as designed.
+
+`codeLine` behaves the way the correction below describes. Nudge and approach
+carry no fenced code block and returned 0 throughout; pseudocode and solution
+returned real 1-based lines that track the algorithm through the block.
+
+Still open in this phase: the animation has only been verified as data, not on
+screen. Nobody has watched the Player play, scrub and step, or seen the code
+line highlight move through the hint's code block. That is the last Phase 2
+check, and it needs a browser rather than curl.
+
+The other six renderers are also still to come, but the plan was always to get
+one problem looking genuinely good first, and "looking good" is exactly what
+has not been looked at yet.
 
 One correction to the schema section above. It says `codeLine` drives a
 highlight in Monaco. That is right for Phase 4 and wrong for Phase 2: the scene
@@ -272,4 +309,5 @@ committed, or generated on demand. Committed is cheaper and reviewable, so
 that is the default unless there is a reason to change.
 
 An Anthropic API key is needed before Phase 2 does anything useful. Phases 0
-and 1 run fine without one.
+and 1 run fine without one. Settled: the key is in user secrets locally, and
+the first billed run confirmed the caching works.
