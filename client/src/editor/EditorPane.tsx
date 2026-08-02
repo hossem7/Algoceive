@@ -53,8 +53,10 @@ export function EditorPane({
         padding: { top: 12, bottom: 12 },
         renderLineHighlight: 'line',
         smoothScrolling: true,
-        // Phase 2 highlights the line a scene step maps to, which needs the
-        // glyph margin free and line numbers always visible.
+        // Phase 4 highlights the line a traced step maps to, which needs the
+        // glyph margin free and line numbers always visible. Phase 2 scenes
+        // count lines in the hint's own code block, not in this buffer, so
+        // their highlight lives in the hint panel instead.
         glyphMargin: true,
         lineNumbersMinChars: 3,
       }}

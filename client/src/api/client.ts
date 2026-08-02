@@ -1,4 +1,4 @@
-import type { Buffer, PatternGroup, Problem } from './types'
+import type { Buffer, Hint, PatternGroup, Problem } from './types'
 
 /*
   All requests go to /api, which the Vite dev server proxies to the .NET
@@ -61,3 +61,18 @@ export const saveBuffer = (slug: string, code: string, signal?: AbortSignal) =>
 
 export const resetBuffer = (slug: string) =>
   request<void>(`/problems/${slug}/buffer`, { method: 'DELETE' })
+
+/**
+ * Hints already earned for this problem. Restoring them on load matters because
+ * every hint cost a real API call, so making the user pay again for the same
+ * one after a refresh would be its own small punishment.
+ */
+export const getHints = (slug: string) => request<Hint[]>(`/problems/${slug}/hints`)
+
+export const resetHints = (slug: string) =>
+  request<void>(`/problems/${slug}/hints`, { method: 'DELETE' })
+
+/*
+  The hint stream itself does not go through `request`, because it is an SSE
+  response rather than JSON. See hints/useHintStream.ts.
+*/

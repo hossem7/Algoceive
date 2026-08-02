@@ -209,6 +209,21 @@ SlidingWindowScene first, and get one problem looking genuinely good before
 adding the other six renderers. Then hint levels, regeneration, conversation
 persistence, and the synchronized code line highlight.
 
+In progress. Everything above is built and compiles: SceneValidator, the
+cached prompt, the strict tool, `/api/hint` streaming SSE, the four levels with
+regeneration modifiers, conversation persistence in SQLite, the Player with the
+two renderers, and the hint panel wired into the problem page as a tab beside
+the editor. Not yet done: unit tests on SceneValidator and the playback
+reducer, and no run against the real API, because no key is set yet.
+
+One correction to the schema section above. It says `codeLine` drives a
+highlight in Monaco. That is right for Phase 4 and wrong for Phase 2: the scene
+here comes from Claude, so `codeLine` counts lines in Claude's fenced code
+block, and pointing it at Monaco would highlight an unrelated line of whatever
+the user has written. In this phase the highlight lives in the hint's own code
+block. It moves to Monaco in Phase 4, when the trace is generated from the
+user's buffer and the field finally means a line in it.
+
 Phase 3, real execution. Roslyn compile and the child process runner, the per
 problem harness, pass and fail per test case, and failing test context fed
 into hint requests so Claude can see why the code broke.

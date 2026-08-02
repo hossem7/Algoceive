@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProblem } from '../api/client'
 import type { JsonValue, Problem as ProblemModel, TestCase } from '../api/types'
@@ -6,6 +6,7 @@ import { DifficultyBadge } from '../components/DifficultyBadge'
 import { Markdown } from '../components/Markdown'
 import { Loading } from '../components/Status'
 import { useEditorBuffer, type SaveStatus } from '../editor/useEditorBuffer'
+import { HintPanel } from '../hints/HintPanel'
 import { useAsync } from '../lib/useAsync'
 import { NotFound } from './NotFound'
 
@@ -30,26 +31,55 @@ export function Problem() {
   return <ProblemView key={state.data.slug} problem={state.data} />
 }
 
+type Tab = 'problem' | 'hints'
+
 function ProblemView({ problem }: { problem: ProblemModel }) {
   const { code, setCode, status, reset } = useEditorBuffer(problem.slug, problem.starterCode)
+  const [tab, setTab] = useState<Tab>('problem')
+
+  // The hint panel needs the current buffer at request time, but re-rendering
+  // it on every keystroke would restart its stream state. A ref gives it the
+  // latest code without making it a render dependency.
+  const codeRef = useRef(code)
+  codeRef.current = code
+  const getCode = useCallback(() => codeRef.current, [])
 
   return (
     <div className="grid gap-4 lg:h-[calc(100vh-9rem)] lg:grid-cols-2">
-      <div className="overflow-y-auto pr-2">
-        <Link to="/problems" className="text-sm text-ink-muted hover:text-ink">
-          &larr; Practice
-        </Link>
-
-        <div className="mt-3 flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{problem.title}</h1>
-          <DifficultyBadge difficulty={problem.difficulty} />
+      {/* Tabs rather than a third column: the animations need real width, and
+          the statement is mostly read once while the hints are read alongside
+          the code. */}
+      <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-line">
+        <div className="flex shrink-0 items-center gap-1 border-b border-line bg-surface-raised px-2 py-1.5">
+          <Link to="/problems" className="px-2 text-sm text-ink-muted hover:text-ink">
+            &larr;
+          </Link>
+          <TabButton current={tab} value="problem" onSelect={setTab}>
+            Problem
+          </TabButton>
+          <TabButton current={tab} value="hints" onSelect={setTab}>
+            Hints
+          </TabButton>
         </div>
 
-        <Markdown className="mt-4">{problem.statement}</Markdown>
+        {/* Both panes stay mounted. Switching to the statement mid stream must
+            not abort the request that is already being paid for. */}
+        <div className={`min-h-0 flex-1 overflow-y-auto p-4 ${tab === 'problem' ? '' : 'hidden'}`}>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">{problem.title}</h1>
+            <DifficultyBadge difficulty={problem.difficulty} />
+          </div>
 
-        <Examples problem={problem} />
-        <Constraints items={problem.constraints} />
-        <Tests problem={problem} />
+          <Markdown className="mt-4">{problem.statement}</Markdown>
+
+          <Examples problem={problem} />
+          <Constraints items={problem.constraints} />
+          <Tests problem={problem} />
+        </div>
+
+        <div className={`min-h-0 flex-1 ${tab === 'hints' ? '' : 'hidden'}`}>
+          <HintPanel slug={problem.slug} getCode={getCode} />
+        </div>
       </div>
 
       <div className="flex h-[32rem] flex-col overflow-hidden rounded-lg border border-line lg:h-full">
@@ -88,6 +118,33 @@ function ProblemView({ problem }: { problem: ProblemModel }) {
         </div>
       </div>
     </div>
+  )
+}
+
+function TabButton({
+  current,
+  value,
+  onSelect,
+  children,
+}: {
+  current: Tab
+  value: Tab
+  onSelect: (tab: Tab) => void
+  children: React.ReactNode
+}) {
+  const active = current === value
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(value)}
+      aria-pressed={active}
+      className={`rounded px-2.5 py-1 text-sm transition-colors ${
+        active ? 'bg-surface-sunken text-ink' : 'text-ink-muted hover:text-ink'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 
