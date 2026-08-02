@@ -1,6 +1,6 @@
-using Algoviz.Server.Data;
-using Algoviz.Server.Endpoints;
-using Algoviz.Server.Services;
+using Algoceive.Server.Data;
+using Algoceive.Server.Endpoints;
+using Algoceive.Server.Services;
 using Anthropic;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,7 +28,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")
-        ?? "Data Source=algoviz.db"));
+        ?? "Data Source=algoceive.db"));
 
 // Content is read once at startup and held in memory, so it is a singleton.
 // A bad content file throws here and the app refuses to start, which is the

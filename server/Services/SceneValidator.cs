@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Algoviz.Server.Models;
+using Algoceive.Server.Models;
 
-namespace Algoviz.Server.Services;
+namespace Algoceive.Server.Services;
 
 /// <summary>
 /// Turns the raw render_scene tool input into a scene the client can animate.

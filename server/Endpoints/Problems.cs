@@ -1,6 +1,6 @@
-using Algoviz.Server.Services;
+using Algoceive.Server.Services;
 
-namespace Algoviz.Server.Endpoints;
+namespace Algoceive.Server.Endpoints;
 
 public static class ProblemEndpoints
 {

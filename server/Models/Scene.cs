@@ -1,4 +1,4 @@
-namespace Algoviz.Server.Models;
+namespace Algoceive.Server.Models;
 
 /// <summary>
 /// One animation. Produced by Claude through the render_scene tool now, and by

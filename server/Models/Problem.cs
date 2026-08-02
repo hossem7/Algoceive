@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Algoviz.Server.Models;
+namespace Algoceive.Server.Models;
 
 /// <summary>
 /// One entry from content/problems. The shape is documented in content/README.md.

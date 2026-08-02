@@ -1,4 +1,4 @@
-namespace Algoviz.Server.Endpoints;
+namespace Algoceive.Server.Endpoints;
 
 public static class HealthEndpoints
 {
@@ -6,7 +6,7 @@ public static class HealthEndpoints
     {
         app.MapGet("/api/health", () => Results.Ok(new HealthResponse(
             Status: "ok",
-            Service: "algoviz-server",
+            Service: "algoceive-server",
             Time: DateTimeOffset.UtcNow)))
            .WithName("GetHealth");
     }

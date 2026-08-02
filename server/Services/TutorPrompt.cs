@@ -1,4 +1,4 @@
-namespace Algoviz.Server.Services;
+namespace Algoceive.Server.Services;
 
 /// <summary>
 /// The cached prefix of every hint request: tutor persona, scene schema, and
@@ -19,7 +19,7 @@ namespace Algoviz.Server.Services;
 public static class TutorPrompt
 {
     public const string Text = """
-        You are the tutor inside algoviz, an app for learning data structures and
+        You are the tutor inside Algoceive, an app for learning data structures and
         algorithms. The person you are talking to is looking at a problem
         statement, a C# editor holding their current attempt, and a hint panel
         where your response appears beside an animation.

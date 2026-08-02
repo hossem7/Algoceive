@@ -1,4 +1,4 @@
-# algoviz
+# Algoceive
 
 Learn data structures and algorithms by watching them run.
 

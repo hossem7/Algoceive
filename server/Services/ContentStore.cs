@@ -1,9 +1,9 @@
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Algoviz.Server.Models;
+using Algoceive.Server.Models;
 
-namespace Algoviz.Server.Services;
+namespace Algoceive.Server.Services;
 
 /// <summary>
 /// Loads content/problems and content/patterns.json once at startup and holds

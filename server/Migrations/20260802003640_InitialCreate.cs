@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Algoviz.Server.Migrations
+namespace Algoceive.Server.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

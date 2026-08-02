@@ -27,7 +27,7 @@ const contentDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 */
 function watchContent(): Plugin {
   return {
-    name: 'algoviz:watch-content',
+    name: 'algoceive:watch-content',
     apply: 'serve',
     configureServer(server) {
       server.watcher.add(contentDir)

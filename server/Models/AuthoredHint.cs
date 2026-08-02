@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Algoviz.Server.Models;
+namespace Algoceive.Server.Models;
 
 /// <summary>
 /// A hint written once and committed to content/hints, rather than generated per
