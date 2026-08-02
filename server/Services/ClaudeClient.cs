@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
-using Algoviz.Server.Models;
+using Algoceive.Server.Models;
 using Anthropic;
 using Anthropic.Models.Messages;
 
-namespace Algoviz.Server.Services;
+namespace Algoceive.Server.Services;
 
 /// <summary>One thing worth sending to the client mid response.</summary>
 public abstract record HintEvent

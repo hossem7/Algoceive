@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Anthropic.Models.Messages;
 
-namespace Algoviz.Server.Services;
+namespace Algoceive.Server.Services;
 
 /// <summary>
 /// The render_scene tool Claude calls to emit an animation.

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Algoviz.Server.Services;
+namespace Algoceive.Server.Services;
 
 /// <summary>
 /// Writes named server sent events to a response.

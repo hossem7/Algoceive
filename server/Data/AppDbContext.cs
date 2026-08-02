@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Algoviz.Server.Data;
+namespace Algoceive.Server.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {

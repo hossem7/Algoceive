@@ -24,7 +24,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const LEVELS = ['nudge', 'approach', 'pseudocode', 'solution']
-const API = process.env.ALGOVIZ_API ?? 'http://localhost:5080'
+const API = process.env.ALGOCEIVE_API ?? 'http://localhost:5080'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const hintsDir = path.join(root, 'content', 'hints')

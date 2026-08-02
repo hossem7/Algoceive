@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\server\Algoviz.Server.csproj" />
+    <ProjectReference Include="..\server\Algoceive.Server.csproj" />
   </ItemGroup>
 
 </Project>

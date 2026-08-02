@@ -7,7 +7,7 @@ import './monaco'
   surface. These are the design tokens from index.css converted to the hex
   Monaco requires. Keep them in step if the tokens change.
 */
-const THEME = 'algoviz-dark'
+const THEME = 'algoceive-dark'
 
 function defineTheme(monaco: Monaco) {
   monaco.editor.defineTheme(THEME, {

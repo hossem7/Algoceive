@@ -11,7 +11,7 @@ export function Layout() {
       <header className="sticky top-0 z-10 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3">
           <NavLink to="/" className="text-lg font-semibold tracking-tight">
-            algoviz
+            Algoceive
           </NavLink>
           <nav className="flex gap-1">
             <NavLink to="/learn" className={linkClass}>

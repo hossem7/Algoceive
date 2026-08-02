@@ -1,8 +1,8 @@
-using Algoviz.Server.Data;
-using Algoviz.Server.Services;
+using Algoceive.Server.Data;
+using Algoceive.Server.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace Algoviz.Server.Endpoints;
+namespace Algoceive.Server.Endpoints;
 
 public static class BufferEndpoints
 {

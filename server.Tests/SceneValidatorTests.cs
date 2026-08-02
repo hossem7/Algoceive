@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Algoviz.Server.Models;
-using Algoviz.Server.Services;
+using Algoceive.Server.Models;
+using Algoceive.Server.Services;
 
-namespace Algoviz.Server.Tests;
+namespace Algoceive.Server.Tests;
 
 /// <summary>
 /// The validator's contract is narrower than it looks: the tool schema is

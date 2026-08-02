@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Algoviz.Server.Services;
+using Algoceive.Server.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Algoviz.Server.Tests;
+namespace Algoceive.Server.Tests;
 
 public class ContentStoreTests
 {
@@ -116,7 +116,7 @@ public class ContentStoreTests
     [Fact]
     public void ThrowsWhenContentDirectoryIsMissing()
     {
-        var missing = Path.Combine(Path.GetTempPath(), $"algoviz-missing-{Guid.NewGuid():N}");
+        var missing = Path.Combine(Path.GetTempPath(), $"algoceive-missing-{Guid.NewGuid():N}");
         Assert.Throws<DirectoryNotFoundException>(() => Load(missing));
     }
 
@@ -344,7 +344,7 @@ internal sealed class TestContent : IDisposable
 
     public static TestContent Create()
     {
-        var root = Path.Combine(Path.GetTempPath(), $"algoviz-content-{Guid.NewGuid():N}");
+        var root = Path.Combine(Path.GetTempPath(), $"algoceive-content-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(root, "problems"));
 
         File.WriteAllText(

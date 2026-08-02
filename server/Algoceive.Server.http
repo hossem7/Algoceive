@@ -1,0 +1,6 @@
+@Algoceive.Server_HostAddress = http://localhost:5034
+
+GET {{Algoceive.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

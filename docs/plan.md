@@ -1,4 +1,4 @@
-# algoviz build plan
+# Algoceive build plan
 
 ## Why this exists
 
@@ -33,7 +33,7 @@ than a canned example.
 | Visuals | Scene schema plus about 8 prebuilt renderers |
 | Code execution | Run and Roslyn instrument C# to drive the visuals, phased |
 | Stack | Vite React 19 SPA plus ASP.NET Core 9 API |
-| Repo | hossem7/algoviz, private |
+| Repo | hossem7/Algoceive, private |
 | Persistence | SQLite with EF Core |
 | UI libraries | Tailwind 4, Motion, Monaco |
 | Deploy | Vercel for the SPA, Fly.io for the API |
@@ -41,7 +41,7 @@ than a canned example.
 ## Layout
 
 ```
-algoviz/
+algoceive/
   client/                      Vite, React 19, TypeScript
     src/
       scenes/                  the visual engine

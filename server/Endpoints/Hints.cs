@@ -1,12 +1,12 @@
 using System.Text;
 using System.Text.Json;
-using Algoviz.Server.Data;
-using Algoviz.Server.Models;
-using Algoviz.Server.Services;
+using Algoceive.Server.Data;
+using Algoceive.Server.Models;
+using Algoceive.Server.Services;
 using Anthropic.Models.Messages;
 using Microsoft.EntityFrameworkCore;
 
-namespace Algoviz.Server.Endpoints;
+namespace Algoceive.Server.Endpoints;
 
 public static class HintEndpoints
 {
@@ -171,7 +171,7 @@ public static class HintEndpoints
         var prompt = BuildUserTurn(problem, request, isFirstTurn: history.Count == 0);
         var conversation = BuildConversation(history, prompt);
 
-        var logger = loggerFactory.CreateLogger("Algoviz.Server.Endpoints.Hints");
+        var logger = loggerFactory.CreateLogger("Algoceive.Server.Endpoints.Hints");
         var sse = new SseWriter(http.Response);
         await sse.OpenAsync(ct);
 
