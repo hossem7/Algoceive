@@ -3,6 +3,8 @@
   content/README.md, which is the source of truth for both sides.
 */
 
+import type { Scene } from '../scenes/types'
+
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
 /** A raw JSON value, used for test args and expected results. */
@@ -74,4 +76,35 @@ export type Problem = {
 export type Buffer = {
   code: string
   updatedAt: string
+}
+
+/*
+  Hints. Mirrors server/Endpoints/Hints.cs.
+*/
+
+/** In unlock order. The panel opens one at a time; the server records which. */
+export const HINT_LEVELS = ['nudge', 'approach', 'pseudocode', 'solution'] as const
+
+export type HintLevel = (typeof HINT_LEVELS)[number]
+
+/** Ways to ask for the same level again when the first explanation missed. */
+export const HINT_MODIFIERS = ['simpler', 'analogy', 'visual', 'formal'] as const
+
+export type HintModifier = (typeof HINT_MODIFIERS)[number]
+
+export type Hint = {
+  level: HintLevel
+  modifier: HintModifier | null
+  text: string
+  /** Null when the response carried no scene, or the scene failed validation. */
+  scene: Scene | null
+  createdAt: string
+}
+
+/** Reported per response so a broken prompt cache is visible, not just logged. */
+export type HintUsage = {
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
 }

@@ -1,6 +1,7 @@
 using Algoviz.Server.Data;
 using Algoviz.Server.Endpoints;
 using Algoviz.Server.Services;
+using Anthropic;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,6 +37,21 @@ builder.Services.AddSingleton(sp => new ContentStore(
     ContentPath.Resolve(builder.Configuration, builder.Environment.ContentRootPath),
     sp.GetRequiredService<ILogger<ContentStore>>()));
 
+// The key comes from user secrets locally and host secrets when deployed, and
+// is never read from a committed file. Registering the client unconditionally
+// keeps startup working without one: the hint endpoint checks for a key and
+// returns a 503 explaining how to set it, which is a better first run than a
+// crash on boot. An unset ApiKey falls through to ANTHROPIC_API_KEY.
+builder.Services.AddSingleton(_ =>
+{
+    var apiKey = builder.Configuration["Anthropic:ApiKey"];
+    return string.IsNullOrWhiteSpace(apiKey)
+        ? new AnthropicClient()
+        : new AnthropicClient { ApiKey = apiKey };
+});
+
+builder.Services.AddSingleton<ClaudeClient>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -53,6 +69,7 @@ app.UseCors(ClientCors);
 app.MapHealthEndpoints();
 app.MapProblemEndpoints();
 app.MapBufferEndpoints();
+app.MapHintEndpoints();
 
 app.Run();
 
