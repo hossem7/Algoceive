@@ -101,6 +101,18 @@ export type Hint = {
   createdAt: string
 }
 
+/**
+ * A hint committed to content/hints rather than generated per request. Mirrors
+ * server/Models/AuthoredHint.cs. No `modifier`, because a committed file answers
+ * the level and nothing else — "explain that again, differently" is the one part
+ * of the panel that still has to ask Claude.
+ */
+export type AuthoredHint = {
+  level: HintLevel
+  text: string
+  scene: Scene | null
+}
+
 /** Reported per response so a broken prompt cache is visible, not just logged. */
 export type HintUsage = {
   input: number

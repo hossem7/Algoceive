@@ -1,4 +1,4 @@
-import type { Buffer, Hint, PatternGroup, Problem } from './types'
+import type { AuthoredHint, Buffer, Hint, PatternGroup, Problem } from './types'
 
 /*
   All requests go to /api, which the Vite dev server proxies to the .NET
@@ -71,6 +71,26 @@ export const getHints = (slug: string) => request<Hint[]>(`/problems/${slug}/hin
 
 export const resetHints = (slug: string) =>
   request<void>(`/problems/${slug}/hints`, { method: 'DELETE' })
+
+/**
+ * The committed hints for this problem, if any have been written yet.
+ *
+ * These are the same four levels the API used to generate per request, authored
+ * once by `tools/generate-hints.mjs` and reviewed into `content/hints`. Empty
+ * for a problem whose hints have not been written, which is how the panel knows
+ * to fall back to the live path.
+ */
+export const getAuthoredHints = (slug: string) =>
+  request<AuthoredHint[]>(`/problems/${slug}/authored-hints`)
+
+/**
+ * Records that a committed hint was read, as a turn in this problem's
+ * conversation. The response is discarded — the client already has the text.
+ * What this buys is the unlock ladder surviving a reload, and a later
+ * regeneration modifier reaching Claude with the hint it is meant to rephrase.
+ */
+export const readAuthoredHint = (slug: string, level: string) =>
+  request<Hint>(`/problems/${slug}/hints/${level}`, { method: 'POST' })
 
 /*
   The hint stream itself does not go through `request`, because it is an SSE

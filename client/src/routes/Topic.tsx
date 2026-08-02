@@ -2,9 +2,17 @@ import { Link, useParams } from 'react-router-dom'
 import { listProblems } from '../api/client'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { useAsync } from '../lib/useAsync'
+import { SceneFigure } from '../scenes'
 import { findTopic } from '../topics/registry'
 import type { ProblemSummary } from '../api/types'
 import { NotFound } from './NotFound'
+
+/*
+  Components a topic can use without importing anything. MDX resolves unknown
+  capitalised tags against this map, which is what lets content/topics stay free
+  of relative paths into the client.
+*/
+const mdxComponents = { SceneFigure }
 
 export function Topic() {
   const { slug = '' } = useParams()
@@ -23,7 +31,7 @@ export function Topic() {
       </Link>
 
       <article className="prose mt-4">
-        <Component />
+        <Component components={mdxComponents} />
       </article>
 
       {topic.related && topic.related.length > 0 && <RelatedProblems slugs={topic.related} />}

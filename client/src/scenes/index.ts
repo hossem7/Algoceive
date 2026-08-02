@@ -1,3 +1,5 @@
 export { Player } from './Player'
 export type { Scene, SceneType, Step } from './types'
 export { SceneView } from './SceneView'
+export { SceneFigure } from './SceneFigure'
+export { findScene, scenes } from './registry'
