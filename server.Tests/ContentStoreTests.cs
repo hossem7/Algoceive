@@ -135,6 +135,187 @@ public class ContentStoreTests
         Assert.Equal("widget", Assert.Single(group.Problems).Slug);
     }
 
+    // Authored hints. Optional content, so absence is never an error, but a file
+    // that exists has to be right — these ship to readers without a model in the
+    // loop to paper over a mistake.
+
+    [Fact]
+    public void RepositoryHintsAndScenesLoad()
+    {
+        var store = Load(TestContent.RepoContentRoot);
+
+        // Two Sum is the problem the Phase 2 verification is written against, so
+        // it is the one whose hints should always be committed.
+        var hints = store.AuthoredHints("two-sum");
+        Assert.Equal(["nudge", "approach", "pseudocode", "solution"], hints.Select(h => h.Level));
+        Assert.All(hints, hint => Assert.NotEmpty(hint.Text));
+
+        Assert.NotEmpty(store.TopicScenes);
+        Assert.All(store.TopicScenes.Values, scene => Assert.NotEmpty(scene.Steps));
+    }
+
+    [Fact]
+    public void AuthoredHintsAreEmptyForAProblemWithNoHintsFile()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+
+        // The whole point: an unauthored problem falls through to the live path
+        // rather than failing, so hints can be written a few at a time.
+        Assert.Empty(Load(content.Root).AuthoredHints("widget"));
+    }
+
+    [Fact]
+    public void RejectsHintsWhoseSlugDoesNotMatchTheFileName()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "something-else",
+            hints = new[] { new { level = "nudge", text = "hi", scene = TestContent.ValidScene() } },
+        });
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains("must match", ex.Message);
+    }
+
+    [Fact]
+    public void RejectsHintsForAProblemThatDoesNotExist()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("ghost", new
+        {
+            slug = "ghost",
+            hints = new[] { new { level = "nudge", text = "hi", scene = TestContent.ValidScene() } },
+        });
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains("no matching problem", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("hint", "Expected one of")]
+    [InlineData("", "Expected one of")]
+    public void RejectsAnUnknownHintLevel(string level, string expected)
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "widget",
+            hints = new[] { new { level, text = "hi", scene = TestContent.ValidScene() } },
+        });
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains(expected, ex.Message);
+    }
+
+    [Fact]
+    public void RejectsTwoHintsAtTheSameLevel()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "widget",
+            hints = new[]
+            {
+                new { level = "nudge", text = "one", scene = TestContent.ValidScene() },
+                new { level = "nudge", text = "two", scene = TestContent.ValidScene() },
+            },
+        });
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains("two 'nudge' entries", ex.Message);
+    }
+
+    [Fact]
+    public void RejectsAHintWithNoText()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "widget",
+            hints = new[] { new { level = "nudge", text = "   ", scene = TestContent.ValidScene() } },
+        });
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains("no text", ex.Message);
+    }
+
+    [Fact]
+    public void RejectsAHintWhoseSceneHasNothingToDraw()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "widget",
+            hints = new[]
+            {
+                new
+                {
+                    level = "nudge",
+                    text = "hi",
+                    scene = new { sceneType = "array", title = "t", data = Array.Empty<string>(), steps = Array.Empty<object>() },
+                },
+            },
+        });
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains("unusable scene", ex.Message);
+    }
+
+    [Fact]
+    public void AHintWithNoSceneIsAllowed()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "widget",
+            hints = new[] { new { level = "nudge", text = "prose only" } },
+        });
+
+        var hint = Assert.Single(Load(content.Root).AuthoredHints("widget"));
+        Assert.Null(hint.Scene);
+    }
+
+    [Fact]
+    public void HintsAreOrderedByUnlockOrderNotFileOrder()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteHints("widget", new
+        {
+            slug = "widget",
+            hints = new[]
+            {
+                new { level = "solution", text = "d" },
+                new { level = "nudge", text = "a" },
+                new { level = "pseudocode", text = "c" },
+            },
+        });
+
+        Assert.Equal(
+            ["nudge", "pseudocode", "solution"],
+            Load(content.Root).AuthoredHints("widget").Select(h => h.Level));
+    }
+
+    [Fact]
+    public void RejectsAMalformedTopicScene()
+    {
+        using var content = TestContent.Create();
+        content.WriteProblem("widget", TestContent.ValidProblem());
+        content.WriteScene("broken", "{ not json");
+
+        var ex = Assert.Throws<InvalidDataException>(() => Load(content.Root));
+        Assert.Contains("not valid JSON", ex.Message);
+    }
+
     [Fact]
     public void ProblemsWithinAPatternAreOrderedByLeetcodeId()
     {
@@ -183,7 +364,42 @@ internal sealed class TestContent : IDisposable
             Path.Combine(Root, "problems", $"{fileName}.json"),
             JsonSerializer.Serialize(problem, WriteOptions));
 
+    public void WriteHints(string fileName, object hints)
+    {
+        Directory.CreateDirectory(Path.Combine(Root, "hints"));
+        File.WriteAllText(
+            Path.Combine(Root, "hints", $"{fileName}.json"),
+            JsonSerializer.Serialize(hints, WriteOptions));
+    }
+
+    public void WriteScene(string fileName, string json)
+    {
+        Directory.CreateDirectory(Path.Combine(Root, "scenes"));
+        File.WriteAllText(Path.Combine(Root, "scenes", $"{fileName}.json"), json);
+    }
+
     public static ProblemFixture ValidProblem() => new();
+
+    /// <summary>A scene with the minimum the validator will accept.</summary>
+    public static object ValidScene() => new
+    {
+        sceneType = "array",
+        title = "A scene",
+        data = new[] { "1", "2" },
+        steps = new[]
+        {
+            new
+            {
+                caption = "a frame",
+                highlight = Array.Empty<int>(),
+                pointers = Array.Empty<object>(),
+                vars = Array.Empty<object>(),
+                windowStart = -1,
+                windowEnd = -1,
+                codeLine = 0,
+            },
+        },
+    };
 
     public void Dispose()
     {

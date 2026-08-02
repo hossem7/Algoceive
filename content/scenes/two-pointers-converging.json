@@ -1,0 +1,79 @@
+{
+  "sceneType": "array",
+  "title": "Two pointers closing in on a target",
+  "data": ["2", "3", "5", "8", "11", "14"],
+  "steps": [
+    {
+      "caption": "The array is sorted, and we want two values that add to 16. Start wide: one pointer at each end.",
+      "highlight": [0, 5],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "target", "value": "16" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "2 + 14 = 16. Too small by nothing — but suppose the target were 20. Watch what the sum tells us.",
+      "highlight": [0, 5],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "target", "value": "20" }, { "name": "sum", "value": "2 + 14 = 16" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "16 is under 20, and 14 is already the largest value available. The only way up is a bigger left value.",
+      "highlight": [0],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "sum", "value": "16" }, { "name": "need", "value": "bigger" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Move L inward. That single step ruled out every pair starting with 2 — five pairs, one comparison.",
+      "highlight": [1, 5],
+      "pointers": [{ "name": "L", "index": 1 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "sum", "value": "3 + 14 = 17" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Still short. Move L again. Each step discards a whole row of the pair table, which is why this is linear.",
+      "highlight": [2, 5],
+      "pointers": [{ "name": "L", "index": 2 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "sum", "value": "5 + 14 = 19" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "8 + 14 = 22, now too big. Sortedness means the fix is symmetric: pull R inward instead.",
+      "highlight": [3, 5],
+      "pointers": [{ "name": "L", "index": 3 }, { "name": "R", "index": 5 }],
+      "vars": [{ "name": "sum", "value": "8 + 14 = 22" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "8 + 11 = 19. Under again, so L moves. The pointers only ever travel toward each other.",
+      "highlight": [3, 4],
+      "pointers": [{ "name": "L", "index": 3 }, { "name": "R", "index": 4 }],
+      "vars": [{ "name": "sum", "value": "8 + 11 = 19" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "L and R have met without finding 20, so no pair sums to it. Six elements, six steps, no nested loop.",
+      "highlight": [4],
+      "pointers": [{ "name": "L", "index": 4 }, { "name": "R", "index": 4 }],
+      "vars": [{ "name": "answer", "value": "no such pair" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    }
+  ]
+}

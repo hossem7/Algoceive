@@ -1,0 +1,653 @@
+{
+  "slug": "invert-binary-tree",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "If you already had the mirror image of the left subtree and the mirror image of the right subtree sitting in your hands, what one step would finish the job at the current node?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Swapping children at each node",
+        "data": [
+          "4",
+          "2",
+          "7",
+          "1",
+          "3",
+          "6",
+          "9"
+        ],
+        "steps": [
+          {
+            "caption": "Tree [4,2,7,1,3,6,9]: root 4 has left child 2, right child 7.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Recurse into left subtree rooted at 2 first.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Node 2's children (1 and 3) are leaves — swap them.",
+            "highlight": [
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now recurse into right subtree rooted at 7.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Node 7's children (6 and 9) are leaves — swap them.",
+            "highlight": [
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Both subtrees are inverted. Now swap root 4's left and right pointers (2 and 7).",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Whole tree mirrored: [4,7,2,9,6,3,1]. Each parent swaps only after its children are already inverted.",
+            "highlight": [
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is a classic tree recursion problem: solve it for the small pieces and trust that the answer composes.\n\nAt any node, assume `InvertTree` already correctly inverts whatever subtree you hand it. So call it on `root.left` and on `root.right` first — each call returns the root of a fully-inverted subtree. Now all that's left is to swap those two returned roots onto `root.left` and `root.right`.\n\nThe base case is the null node: an empty tree is its own inversion, so just return it as-is. That stops the recursion from crashing on leaves.\n\nEvery node gets visited exactly once, and at each node you do O(1) work (the swap), so this runs in O(n) time. Space is O(h) for the recursion stack, where h is the tree's height — O(log n) for a balanced tree, O(n) worst case for a skewed one.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Invert Tree: recurse down, swap on the way back",
+        "data": [
+          "4",
+          "2",
+          "7",
+          "1",
+          "3",
+          "6",
+          "9"
+        ],
+        "steps": [
+          {
+            "caption": "Start at root 4. Before we can swap its children, we must fully invert each subtree first.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Recurse into left child 2. Same rule applies: invert its subtrees before swapping here.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "2's children are leaves 1 and 3 — each is its own inversion (base case), so just swap them.",
+            "highlight": [
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "action",
+                "value": "swap 1 and 3"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now node 2 has right=1, left=3. That subtree is done and its mirrored result bubbles back up to root.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Recurse into right child 7. Its children 6 and 9 are leaves, so swap them the same way.",
+            "highlight": [
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "action",
+                "value": "swap 6 and 9"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "7 now has right=6, left=9. That subtree's mirrored result also bubbles back up to root.",
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Back at root 4: both subtrees are inverted. The very last step is to swap root's own left and right.",
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "action",
+                "value": "swap subtree 2 and subtree 7"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Done: 4's right is the mirrored 2-subtree, left is the mirrored 7-subtree. Whole tree inverted.",
+            "highlight": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "node",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction InvertTree(root):\n    if root is null:\n        return null\n\n    leftInverted  = InvertTree(root.left)\n    rightInverted = InvertTree(root.right)\n\n    root.left  = rightInverted\n    root.right = leftInverted\n\n    return root\n```\n\nTrace it on `[4,2,7,1,3,6,9]` (root 4, left subtree rooted at 2 with children 1,3, right subtree rooted at 7 with children 6,9):\n\n1. Call on 4 → it first recurses into 2, which recurses into 1 (null children, returns immediately) and 3 (same), then swaps 2's children: left=3, right=1.\n2. Back at 4, recurse into 7 the same way: swap 7's children to left=9, right=6.\n3. Now 4 swaps its own children: left becomes the inverted-7 subtree, right becomes the inverted-2 subtree.\n\nNotice the swapping happens bottom-up — children get fixed before their parent swaps them.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Invert Tree — bottom-up swap order",
+        "data": [
+          "4",
+          "2",
+          "7",
+          "1",
+          "3",
+          "6",
+          "9"
+        ],
+        "steps": [
+          {
+            "caption": "Start at root 4. It must wait for left(2) and right(7) subtrees to finish inverting before it can swap.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 1
+          },
+          {
+            "caption": "Recurse into 2. It must wait for its children 1 and 3 first.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 5
+          },
+          {
+            "caption": "1 and 3 are leaves — null children, so they return immediately as base cases.",
+            "highlight": [
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "Now 2 swaps its children: left becomes 3, right becomes 1.",
+            "highlight": [
+              1,
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "2.left",
+                "value": "3"
+              },
+              {
+                "name": "2.right",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Recurse into 7, then its leaves 6 and 9 return as base cases, then 7 swaps: left becomes 9, right becomes 6.",
+            "highlight": [
+              2,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "7.left",
+                "value": "9"
+              },
+              {
+                "name": "7.right",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Both subtrees are fully inverted. Now 4 swaps them: left becomes the inverted-7 subtree, right becomes the inverted-2 subtree.",
+            "highlight": [
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "4.left",
+                "value": "7-subtree"
+              },
+              {
+                "name": "4.right",
+                "value": "2-subtree"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Return root 4 — every node below it is now mirrored left to right.",
+            "highlight": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic TreeNode InvertTree(TreeNode root)\n{\n    // Base case: an empty tree is already inverted.\n    if (root == null)\n        return null;\n\n    // Recursively invert each subtree first.\n    TreeNode invertedLeft = InvertTree(root.left);\n    TreeNode invertedRight = InvertTree(root.right);\n\n    // Swap the (already-inverted) children onto this node.\n    root.left = invertedRight;\n    root.right = invertedLeft;\n\n    return root;\n}\n```\n\nWhy it works: the recursion handles every subtree the same way, so by the time you're standing at `root`, `root.left`'s whole subtree and `root.right`'s whole subtree are *already* correctly mirrored internally. All that's left for `root` itself is to swap which side those two finished subtrees sit on. Because that swap happens after the recursive calls return, the fix propagates correctly from leaves up to the root — the classic \"trust the recursion\" pattern.\n\nCost: every node is visited exactly once and does O(1) work (two field assignments), so it's O(n) time. Space is O(h) for the call stack, h being the tree height — O(log n) balanced, O(n) worst case if it's a straight line.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Inverting a tree, bottom-up swaps",
+        "data": [
+          "4",
+          "2",
+          "7",
+          "1",
+          "3",
+          "6",
+          "9"
+        ],
+        "steps": [
+          {
+            "caption": "Start at root 4. Before we can swap 4's children, we must fully invert its left subtree (rooted at 2) and right subtree (rooted at 7).",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 1
+          },
+          {
+            "caption": "Recurse into 2's subtree. Node 1 and node 3 have no children, so their calls just return immediately — base case reached.",
+            "highlight": [
+              1,
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "Back at node 2: its left (1) and right (3) are both already-inverted (trivially, since they're leaves). Swap them.",
+            "highlight": [
+              1,
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "2.left",
+                "value": "3"
+              },
+              {
+                "name": "2.right",
+                "value": "1"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Now recurse into 7's subtree the same way. Node 6 and node 9 are leaves, so their calls return right away.",
+            "highlight": [
+              2,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 4
+          },
+          {
+            "caption": "Back at node 7: swap its children 6 and 9.",
+            "highlight": [
+              2,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "cur",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "7.left",
+                "value": "9"
+              },
+              {
+                "name": "7.right",
+                "value": "6"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Both subtrees of the root are now fully inverted internally. Time to finish node 4 itself.",
+            "highlight": [
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "Swap root 4's children: the whole 7-subtree moves to the left, the whole 2-subtree moves to the right. The tree is now fully mirrored.",
+            "highlight": [
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "root",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "4.left",
+                "value": "7 (inverted)"
+              },
+              {
+                "name": "4.right",
+                "value": "2 (inverted)"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          }
+        ]
+      }
+    }
+  ]
+}

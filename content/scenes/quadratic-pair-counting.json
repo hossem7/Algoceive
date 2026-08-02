@@ -1,0 +1,73 @@
+{
+  "sceneType": "array",
+  "title": "Why a loop inside a loop is O(n²)",
+  "data": ["4", "1", "9", "3", "7"],
+  "steps": [
+    {
+      "caption": "Checking every pair means an outer index and an inner one. Start at the first element and compare it with the second.",
+      "highlight": [0, 1],
+      "pointers": [{ "name": "i", "index": 0 }, { "name": "j", "index": 1 }],
+      "vars": [{ "name": "comparisons", "value": "1" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "The inner loop runs to the end, so the first element is compared against all four that follow.",
+      "highlight": [0, 4],
+      "pointers": [{ "name": "i", "index": 0 }, { "name": "j", "index": 4 }],
+      "vars": [{ "name": "comparisons", "value": "4" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Move the outer index on. The inner loop is one shorter now — everything left of i has already been paired.",
+      "highlight": [1, 2],
+      "pointers": [{ "name": "i", "index": 1 }, { "name": "j", "index": 2 }],
+      "vars": [{ "name": "comparisons", "value": "5" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Three more for the second element. Each outer step costs a little less than the one before it.",
+      "highlight": [1, 4],
+      "pointers": [{ "name": "i", "index": 1 }, { "name": "j", "index": 4 }],
+      "vars": [{ "name": "comparisons", "value": "7" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Two for the third.",
+      "highlight": [2, 4],
+      "pointers": [{ "name": "i", "index": 2 }, { "name": "j", "index": 4 }],
+      "vars": [{ "name": "comparisons", "value": "9" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "One for the fourth, and the fifth has nothing left to its right. Ten comparisons for five elements.",
+      "highlight": [3, 4],
+      "pointers": [{ "name": "i", "index": 3 }, { "name": "j", "index": 4 }],
+      "vars": [{ "name": "comparisons", "value": "10" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "That shrinking inner loop is 4+3+2+1, or n(n−1)/2. Double the input to ten elements and it is 45 comparisons, not 20 — the halved constant is what O(n²) drops.",
+      "highlight": [],
+      "pointers": [],
+      "vars": [
+        { "name": "n = 5", "value": "10 comparisons" },
+        { "name": "n = 10", "value": "45 comparisons" }
+      ],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    }
+  ]
+}

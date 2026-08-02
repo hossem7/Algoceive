@@ -1,0 +1,897 @@
+{
+  "slug": "container-with-most-water",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "If you check every pair, that's O(n²) — too slow for 10^5. Start with the widest possible container, using the far left and far right lines. If one side is shorter, does keeping the taller line ever help you find something better?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Container With Most Water — pointer intuition",
+        "data": [
+          "1",
+          "8",
+          "6",
+          "2",
+          "5",
+          "4",
+          "8",
+          "3",
+          "7"
+        ],
+        "steps": [
+          {
+            "caption": "Start as wide as possible: L at index 0, R at index 8. Area = min(1,7)*8 = 8.",
+            "highlight": [
+              0,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Left line (1) is the shorter one — it's the bottleneck, so move L inward to look for something taller.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now L=1 (height 8), R=8 (height 7). Area = min(8,7)*7 = 49. That's our new best.",
+            "highlight": [
+              1,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "49 (best)"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "R (7) is now shorter than L (8), so R is the bottleneck — move R inward.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "49 (best)"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "L=1 (8), R=7 (3). Area = min(8,3)*6 = 18. Worse than 49, but we keep scanning — a shorter line moves.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "18"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Notice: we never moved the taller line inward. Moving it can only shrink or keep the width while the height cap stays the same or drops — never a gain.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "18"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Continuing this way, pointers converge and we track the best area seen — 49 stays the winner.",
+            "highlight": [
+              1,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "49 (best)"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is two-pointers, but the trick is figuring out *which* pointer to move.\n\nStart with `left = 0` and `right = n - 1` — the widest container possible. Compute its area. Now think about why you'd ever move a pointer inward: width only shrinks as the pointers close in, so the only way to find something bigger is to hope for a taller limiting height.\n\nThe container's height is `min(height[left], height[right])`. Say `height[left]` is the shorter one. If you move `right` inward instead, you keep the short side as the limit (or an even shorter one) *and* lose width — that pairing can never beat what you already have. So there's no point ever moving the taller side. You move the pointer at the *shorter* line, because that's the only move that has a chance of raising the height enough to compensate for the lost width.\n\nRepeat: at each step, compute the area, keep a running max, then move whichever pointer points at the shorter line inward by one. Stop when the pointers meet.\n\nThis checks every pair only implicitly — each pointer move discards a whole set of pairs that provably can't be optimal. That's what gets you from O(n²) down to O(n), one pass, constant extra space.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Container With Most Water — two pointers",
+        "data": [
+          "1",
+          "8",
+          "6",
+          "2",
+          "5",
+          "4",
+          "8",
+          "3",
+          "7"
+        ],
+        "steps": [
+          {
+            "caption": "Start widest: left=0 (height 1), right=8 (height 7). Area = min(1,7)*8 = 8.",
+            "highlight": [
+              0,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Left is shorter (1 < 7), so left can never help — move it inward.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 0
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now left=1 (height 8), right=8 (height 7). Area = min(8,7)*7 = 49. New best!",
+            "highlight": [
+              1,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Right is shorter now (7 < 8), so move right inward.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Left=1 (8), right=7 (3). Area = min(8,3)*6 = 18. Not better than 49.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Right is shorter (3 < 8), move right inward again.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Left=1 (8), right=6 (8). Area = min(8,8)*5 = 40. Still under 49.",
+            "highlight": [
+              1,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Pointers keep closing in, but no pairing beats 49 — that stays the answer.",
+            "highlight": [
+              1,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "L",
+                "index": 1
+              },
+              {
+                "name": "R",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction MaxArea(height):\n    left = 0\n    right = length(height) - 1\n    best = 0\n\n    while left < right:\n        h = min(height[left], height[right])\n        w = right - left\n        area = h * w\n        best = max(best, area)\n\n        if height[left] < height[right]:\n            left = left + 1\n        else:\n            right = right - 1\n\n    return best\n```\n\nKey points:\n- The loop invariant: every pair you haven't checked yet, but *could* still check, involves at least one of `left` or `right` — so shrinking the window never loses a candidate that could beat the current best.\n- Moving the shorter side is the only move that can possibly increase the height term; moving the taller side only shrinks width for no gain.\n- Runs in O(n) time, O(1) space.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Container With Most Water — two pointers",
+        "data": [
+          "1",
+          "8",
+          "6",
+          "2",
+          "5",
+          "4",
+          "8",
+          "3",
+          "7"
+        ],
+        "steps": [
+          {
+            "caption": "Start wide: left=0 (height 1), right=8 (height 7). Area = min(1,7)*8 = 8. best=8.",
+            "highlight": [
+              0,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "height[left]=1 is shorter, so move left inward — it's the only side that could help.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 11
+          },
+          {
+            "caption": "left=1 (height 8), right=8 (height 7). Area = min(8,7)*7 = 49. New best!",
+            "highlight": [
+              1,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "height[right]=7 is shorter now, so move right inward.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          },
+          {
+            "caption": "left=1 (height 8), right=7 (height 3). Area = min(8,3)*6 = 18. Not better.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "height[right]=3 is shorter, so move right inward again.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          },
+          {
+            "caption": "left=1 (height 8), right=6 (height 8). Area = min(8,8)*5 = 40. Still under 49.",
+            "highlight": [
+              1,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Pointers keep closing in, but width shrinks faster than height can compensate — 49 stays the answer.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 16
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic int MaxArea(int[] height)\n{\n    int left = 0;\n    int right = height.Length - 1;\n    int best = 0;\n\n    while (left < right)\n    {\n        int h = Math.Min(height[left], height[right]);\n        int w = right - left;\n        int area = h * w;\n\n        if (area > best)\n            best = area;\n\n        // Move the pointer at the shorter line — it's the only\n        // move that could possibly raise the limiting height.\n        if (height[left] < height[right])\n            left++;\n        else\n            right--;\n    }\n\n    return best;\n}\n```\n\n**Why it works:** at every step, the window between `left` and `right` is the widest one that still contains all unchecked pairs. Once you compute its area, you know for certain the shorter of the two lines can never be part of a *better* container with anything inside the current window — pairing it with any interior line only gives you less width and the same or smaller height cap. So you're free to discard it and move that pointer inward, without ever losing the true best pair.\n\n**Cost:** each iteration moves one pointer inward by exactly one, and the pointers can move at most `n` times total before meeting, so it's O(n) time and O(1) extra space — a single pass, no nested loop.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Container With Most Water — two pointers",
+        "data": [
+          "1",
+          "8",
+          "6",
+          "2",
+          "5",
+          "4",
+          "8",
+          "3",
+          "7"
+        ],
+        "steps": [
+          {
+            "caption": "Start widest possible: left=0 (height 1), right=8 (height 7). Area = min(1,7)*8 = 8. That's our best so far.",
+            "highlight": [
+              0,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "8"
+              },
+              {
+                "name": "best",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "height[left]=1 is shorter, so it can't help — move left inward.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "8"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 15
+          },
+          {
+            "caption": "Now left=1 (height 8), right=8 (height 7). Area = min(8,7)*7 = 49. New best!",
+            "highlight": [
+              1,
+              8
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "49"
+              },
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "height[right]=7 is shorter now, so move right inward.",
+            "highlight": [
+              8
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 8
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 17
+          },
+          {
+            "caption": "left=1 (8), right=7 (3). Area = min(8,3)*6 = 18. Worse than 49, best stays.",
+            "highlight": [
+              1,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "18"
+              },
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "height[right]=3 is shorter, move right inward again.",
+            "highlight": [
+              7
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 7
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 17
+          },
+          {
+            "caption": "left=1 (8), right=6 (8). Area = min(8,8)*5 = 40. Still less than 49.",
+            "highlight": [
+              1,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "area",
+                "value": "40"
+              },
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "Heights tie at 8; move either side inward (here, right). Pointers keep closing until they meet — best recorded was 49.",
+            "highlight": [
+              1,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 6
+              }
+            ],
+            "vars": [
+              {
+                "name": "best",
+                "value": "49"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 17
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,594 @@
+{
+  "slug": "two-sum",
+  "hints": [
+    {
+      "level": "nudge",
+      "text": "If you already knew what number you needed to pair with the current one, could you check for it instantly instead of scanning the rest of the array?",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two Sum - what pairs with what",
+        "data": [
+          "2",
+          "7",
+          "11",
+          "15"
+        ],
+        "steps": [
+          {
+            "caption": "target is 9. Looking at 2, we need a 7 to complete it. Have we seen 7 yet?",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "need",
+                "value": "9-2=7"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "No 7 seen so far, so we remember: 2 lives at index 0.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Now at 7. We need a 3 to complete it (9-7=2)... wait, we need 2.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "need",
+                "value": "9-7=2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Is 2 already in what we've seen? Yes! It's at index 0.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              },
+              {
+                "name": "match",
+                "value": "found"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "No scanning ahead needed - the lookup told us instantly.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "answer",
+                "value": "[0,1]"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "The trick: for each number, ask 'have I already seen its complement?' rather than searching forward.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "**Pattern: hashing for O(1) lookup.**\n\nThe brute force checks every pair, which is O(n²). But you only ever need to answer one question repeatedly: \"have I already seen the value `target - nums[i]`?\" A hash map (dictionary) lets you answer that in O(1).\n\nSo walk the array once. At each index `i`, compute `complement = target - nums[i]`. If that complement is already a key in your dictionary, you're done — you've found the pair. Otherwise, store `nums[i]` itself as a key (mapping to its index `i`) so future elements can find it.\n\nThis works in a single pass because by the time you reach the second half of the pair, the first half is already sitting in the dictionary waiting to be matched. Time: O(n). Space: O(n) for the dictionary.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two Sum via hash map lookup",
+        "data": [
+          "2",
+          "7",
+          "11",
+          "15"
+        ],
+        "steps": [
+          {
+            "caption": "target is 9. Start with an empty map of value -> index.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "map",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "nums[0] = 2. Need complement 9-2=7. Not in map yet, so store 2 -> 0.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "map",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "nums[1] = 7. Need complement 9-7=2. Check map: is 2 there?",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "map",
+                "value": "{2:0}"
+              },
+              {
+                "name": "complement",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Yes! 2 maps to index 0. So indices 0 and 1 are the answer.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "map",
+                "value": "{2:0}"
+              },
+              {
+                "name": "found",
+                "value": "[0,1]"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "No need to scan further -- the map turned a search into a lookup.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "[0,1]"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Each element is visited once: O(n) time, O(n) space for the map.",
+            "highlight": [],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "complexity",
+                "value": "O(n) time / O(n) space"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "pseudocode",
+      "text": "```\nfunction TwoSum(nums, target):\n    seen = empty dictionary  // value -> index\n\n    for i from 0 to nums.length - 1:\n        complement = target - nums[i]\n\n        if complement exists in seen:\n            return [seen[complement], i]\n\n        seen[nums[i]] = i\n\n    // problem guarantees a solution, so we never reach here\n```\n\nKey detail: check for the complement **before** you insert the current value. That's what stops you from pairing an element with itself, and it's naturally fine when there are duplicates (like `[3,3]`, target `6`) since you check first, then insert.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two Sum via hash map",
+        "data": [
+          "2",
+          "7",
+          "11",
+          "15"
+        ],
+        "steps": [
+          {
+            "caption": "Start with empty map 'seen'. target = 9.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 2
+          },
+          {
+            "caption": "i=0, nums[i]=2. complement = 9-2 = 7. Not in seen yet.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "complement",
+                "value": "7"
+              },
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 5
+          },
+          {
+            "caption": "Store 2 -> index 0 in seen, since we couldn't match it.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 9
+          },
+          {
+            "caption": "i=1, nums[i]=7. complement = 9-7 = 2. Is 2 in seen? Yes!",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "complement",
+                "value": "2"
+              },
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "Found it: seen[2] = 0, current index = 1. Return [0, 1].",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "answer",
+                "value": "[0, 1]"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          },
+          {
+            "caption": "Done in one pass: each element checked once, O(n) time overall.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "answer",
+                "value": "[0, 1]"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 7
+          }
+        ]
+      }
+    },
+    {
+      "level": "solution",
+      "text": "```csharp\npublic int[] TwoSum(int[] nums, int target)\n{\n    // Maps a value we've already seen to the index it was found at.\n    var seen = new Dictionary<int, int>();\n\n    for (int i = 0; i < nums.Length; i++)\n    {\n        int complement = target - nums[i];\n\n        // Check first: did we already see the number that completes the pair?\n        if (seen.TryGetValue(complement, out int j))\n        {\n            return new int[] { j, i };\n        }\n\n        // Record this value for future lookups. Do this after checking,\n        // so we never pair an element with itself.\n        seen[nums[i]] = i;\n    }\n\n    // Guaranteed by the problem constraints to be unreachable.\n    throw new ArgumentException(\"No two sum solution\");\n}\n```\n\nWalkthrough with `nums = [2,7,11,15]`, `target = 9`:\n\n- `i=0`, `nums[0]=2`, complement `7`. Dictionary is empty, no match. Store `2 -> 0`.\n- `i=1`, `nums[1]=7`, complement `2`. `2` is in the dictionary at index `0`. Return `[0, 1]`.\n\nOne pass through the array, and each dictionary lookup/insert is O(1) on average, so the whole thing runs in **O(n) time** and **O(n) space** — a big improvement over the O(n²) brute force that checks every pair.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Two Sum via hash map lookups",
+        "data": [
+          "2",
+          "7",
+          "11",
+          "15"
+        ],
+        "steps": [
+          {
+            "caption": "Start with empty dictionary 'seen'. target = 9.",
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "nums[0]=2. Need complement 9-2=7. seen is empty, no match.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "complement",
+                "value": "7"
+              },
+              {
+                "name": "seen",
+                "value": "{}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "No match found, so store 2 -> index 0 for later lookups.",
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 16
+          },
+          {
+            "caption": "Move to i=1. nums[1]=7. Need complement 9-7=2.",
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "complement",
+                "value": "2"
+              },
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "2 is already a key in seen, at index 0! Found the pair.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              },
+              {
+                "name": "j",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "complement",
+                "value": "2"
+              },
+              {
+                "name": "seen",
+                "value": "{2:0}"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 11
+          },
+          {
+            "caption": "Return [0, 1] — one pass, O(1) lookups the whole way.",
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 0
+              },
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "[0, 1]"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
+          }
+        ]
+      }
+    }
+  ]
+}

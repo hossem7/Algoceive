@@ -1,0 +1,70 @@
+{
+  "sceneType": "array",
+  "title": "Why the lookup has to come before the insert",
+  "data": ["3", "1", "7", "3"],
+  "steps": [
+    {
+      "caption": "Target is 6. At index 0 the value is 3, so the partner we need is another 3. Look it up before storing anything.",
+      "highlight": [0],
+      "pointers": [{ "name": "i", "index": 0 }],
+      "vars": [{ "name": "need", "value": "6 − 3 = 3" }, { "name": "map", "value": "{}" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "The map is empty, so no match — and that is exactly the point. Had we stored 3 first, index 0 would have found its own 3 and returned [0, 0].",
+      "highlight": [0],
+      "pointers": [{ "name": "i", "index": 0 }],
+      "vars": [{ "name": "found", "value": "no" }, { "name": "map", "value": "{}" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Only now does 3 go in, recorded against the index it was found at.",
+      "highlight": [0],
+      "pointers": [{ "name": "i", "index": 0 }],
+      "vars": [{ "name": "map", "value": "{3 → 0}" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "1 needs a 5. Not in the map, so store it and move on. One lookup, one insert, both constant time.",
+      "highlight": [1],
+      "pointers": [{ "name": "i", "index": 1 }],
+      "vars": [{ "name": "need", "value": "5" }, { "name": "map", "value": "{3 → 0, 1 → 1}" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "7 needs a −1. Not there either.",
+      "highlight": [2],
+      "pointers": [{ "name": "i", "index": 2 }],
+      "vars": [{ "name": "need", "value": "−1" }, { "name": "map", "value": "{3 → 0, 1 → 1, 7 → 2}" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Index 3 is another 3, and it needs a 3. This time the map has one — at index 0, which is a genuinely different element.",
+      "highlight": [0, 3],
+      "pointers": [{ "name": "i", "index": 3 }],
+      "vars": [{ "name": "need", "value": "3" }, { "name": "found", "value": "index 0" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    },
+    {
+      "caption": "Return [0, 3]. Because the lookup precedes the insert, the map only ever holds elements strictly left of i — so any match it reports is real.",
+      "highlight": [0, 3],
+      "pointers": [],
+      "vars": [{ "name": "answer", "value": "[0, 3]" }],
+      "windowStart": -1,
+      "windowEnd": -1,
+      "codeLine": 0
+    }
+  ]
+}
