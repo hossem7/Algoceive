@@ -1,5 +1,11 @@
 import { ArrayScene } from './ArrayScene'
+import { DPTableScene } from './DPTableScene'
+import { GraphScene } from './GraphScene'
+import { GridScene } from './GridScene'
+import { LinkedListScene } from './LinkedListScene'
 import { SlidingWindowScene } from './SlidingWindowScene'
+import { StackScene } from './StackScene'
+import { TreeScene } from './TreeScene'
 import type { Scene, Step } from './types'
 
 /**
@@ -16,5 +22,17 @@ export function SceneView({ scene, step }: { scene: Scene; step: Step }) {
       return <ArrayScene scene={scene} step={step} />
     case 'slidingWindow':
       return <SlidingWindowScene scene={scene} step={step} />
+    case 'stack':
+      return <StackScene scene={scene} step={step} />
+    case 'linkedList':
+      return <LinkedListScene scene={scene} step={step} />
+    case 'tree':
+      return <TreeScene scene={scene} step={step} />
+    case 'graph':
+      return <GraphScene scene={scene} step={step} />
+    case 'grid':
+      return <GridScene scene={scene} step={step} />
+    case 'dpTable':
+      return <DPTableScene scene={scene} step={step} />
   }
 }

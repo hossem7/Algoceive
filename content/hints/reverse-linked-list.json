@@ -3,20 +3,27 @@
   "hints": [
     {
       "level": "nudge",
-      "text": "If you flip `curr.next` to point backward, you lose the way forward — so what do you need to grab *before* you make that change?",
+      "text": "If you flip `curr.next` to point backward, you lose the way to reach the rest of the list. What would you need to save *before* making that change?",
       "scene": {
-        "sceneType": "array",
+        "sceneType": "linkedList",
         "title": "Reversing pointers one step at a time",
         "data": [
           "1",
           "2",
           "3",
-          "4",
-          "5"
+          "4"
         ],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Start: prev is nothing, curr is the head. We haven't rewired anything yet.",
+            "caption": "Start: prev is null, curr is the head. If we flip curr.next now, we'd lose the rest of the list.",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
             "highlight": [
               0
             ],
@@ -28,10 +35,6 @@
               {
                 "name": "curr",
                 "index": 0
-              },
-              {
-                "name": "next",
-                "index": -1
               }
             ],
             "vars": [],
@@ -40,7 +43,13 @@
             "codeLine": 0
           },
           {
-            "caption": "Before we touch curr.next, save where it points so we don't lose the rest of the list.",
+            "caption": "So first save next = curr.next (node 2), before touching anything.",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
             "highlight": [
               0,
               1
@@ -65,7 +74,13 @@
             "codeLine": 0
           },
           {
-            "caption": "Now flip curr's arrow backward: node 1 points to prev (nothing) instead of node 2.",
+            "caption": "Now it's safe to rewire: curr.next = prev. Node 1 now points backward to null.",
+            "cells": [
+              "1->null",
+              "2",
+              "3",
+              "4"
+            ],
             "highlight": [
               0
             ],
@@ -89,7 +104,13 @@
             "codeLine": 0
           },
           {
-            "caption": "Slide both prev and curr one step forward: prev catches up to where curr was.",
+            "caption": "Advance: prev becomes curr (node 1), curr becomes next (node 2).",
+            "cells": [
+              "1->null",
+              "2",
+              "3",
+              "4"
+            ],
             "highlight": [
               1
             ],
@@ -101,10 +122,6 @@
               {
                 "name": "curr",
                 "index": 1
-              },
-              {
-                "name": "next",
-                "index": -1
               }
             ],
             "vars": [],
@@ -113,7 +130,13 @@
             "codeLine": 0
           },
           {
-            "caption": "Same move again: save node 2's next (node 3) before we overwrite it.",
+            "caption": "Repeat: save next = 3, then flip node 2 to point at node 1.",
+            "cells": [
+              "1->null",
+              "2->1",
+              "3",
+              "4"
+            ],
             "highlight": [
               1,
               2
@@ -138,7 +161,233 @@
             "codeLine": 0
           },
           {
-            "caption": "Flip node 2 to point back at node 1, then advance prev and curr again.",
+            "caption": "Keep sliding prev and curr forward, flipping each link, until curr runs off the end.",
+            "cells": [
+              "1->null",
+              "2->1",
+              "3->2",
+              "4->3"
+            ],
+            "highlight": [
+              3
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": 3
+              },
+              {
+                "name": "curr",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "curr is null now, so prev (node 4) is the new head of the reversed list.",
+            "cells": [
+              "1->null",
+              "2->1",
+              "3->2",
+              "4->3"
+            ],
+            "highlight": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is the classic three-pointer walk: `prev`, `curr`, `next`.\n\nAt each node, you want to reverse the arrow it holds — make it point back to `prev` instead of forward. But the moment you do that, you've cut your only path to the rest of the list. So before rewiring, you stash a copy of `curr.next` somewhere safe. Then you're free to rewire `curr.next = prev`, and afterward you shuffle all three pointers one step forward: `prev` becomes `curr`, `curr` becomes the saved `next`.\n\nYou repeat this until `curr` runs off the end (`null`). At that point `prev` is sitting on the last node you touched — which is the new head of the reversed list.\n\nIt's O(n) time, since you touch each node once, and O(1) extra space, since you're only ever holding three references, no matter how long the list is.",
+      "scene": {
+        "sceneType": "linkedList",
+        "title": "Reversing a linked list with prev, curr, next",
+        "data": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "edges": [],
+        "columns": 0,
+        "steps": [
+          {
+            "caption": "Start: prev is null, curr is the head (1). The rest of the list still points forward.",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": -1
+              },
+              {
+                "name": "curr",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Before touching curr's link, save next = curr.next (node 2), so we don't lose the rest of the chain.",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "highlight": [
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": -1
+              },
+              {
+                "name": "curr",
+                "index": 0
+              },
+              {
+                "name": "next",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Rewire: curr.next now points back to prev (null). Node 1 is now the tail of the reversed part.",
+            "cells": [
+              "1 -> null",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": -1
+              },
+              {
+                "name": "curr",
+                "index": 0
+              },
+              {
+                "name": "next",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Shift all three pointers forward: prev becomes 1, curr becomes 2.",
+            "cells": [
+              "1 -> null",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": 0
+              },
+              {
+                "name": "curr",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Save next = curr.next (node 3), then rewire curr.next to point back at prev (node 1).",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3",
+              "4",
+              "5"
+            ],
+            "highlight": [
+              1,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "prev",
+                "index": 0
+              },
+              {
+                "name": "curr",
+                "index": 1
+              },
+              {
+                "name": "next",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Shift forward again: prev is now 2, curr is now 3. The reversed chain 2->1 is growing.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3",
+              "4",
+              "5"
+            ],
             "highlight": [
               2
             ],
@@ -150,10 +399,6 @@
               {
                 "name": "curr",
                 "index": 2
-              },
-              {
-                "name": "next",
-                "index": 3
               }
             ],
             "vars": [],
@@ -162,7 +407,14 @@
             "codeLine": 0
           },
           {
-            "caption": "Keep repeating: each node points to the one before it as curr marches to the end.",
+            "caption": "Keep repeating: save next, rewire curr.next backward, shift prev and curr forward.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3 -> 2",
+              "4",
+              "5"
+            ],
             "highlight": [
               3
             ],
@@ -174,10 +426,6 @@
               {
                 "name": "curr",
                 "index": 3
-              },
-              {
-                "name": "next",
-                "index": 4
               }
             ],
             "vars": [],
@@ -186,7 +434,14 @@
             "codeLine": 0
           },
           {
-            "caption": "When curr walks past the last node, prev is sitting on node 5 — the new head.",
+            "caption": "curr walks off the end (null) once node 5 is rewired. prev now sits on 5 — the new head.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3 -> 2",
+              "4 -> 3",
+              "5 -> 4"
+            ],
             "highlight": [
               4
             ],
@@ -209,249 +464,26 @@
       }
     },
     {
-      "level": "approach",
-      "text": "This is the classic pointer-rewiring pattern for linked lists. Since each node only knows its `next`, and you're about to overwrite that `next` to point backward, you need to save where you're going before you break the link.\n\nKeep three references as you walk the list: `prev` (the reversed part so far, starts at `null`), `curr` (the node you're processing), and a temporary `next` (where `curr` used to point). At each step: stash `curr.next`, rewire `curr.next` to `prev`, then slide both `prev` and `curr` forward by one.\n\nWhen `curr` finally runs off the end (`null`), `prev` is sitting on the last node you touched — which is now the new head. This is O(n) time, O(1) extra space, one pass, no new nodes allocated.",
-      "scene": {
-        "sceneType": "array",
-        "title": "Reversing 1→2→3→4 one link at a time",
-        "data": [
-          "1",
-          "2",
-          "3",
-          "4"
-        ],
-        "steps": [
-          {
-            "caption": "Start: prev is null, curr is the head (1). Nothing reversed yet.",
-            "highlight": [
-              0
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": -1
-              },
-              {
-                "name": "curr",
-                "index": 0
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "null"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Save next = 2 before we destroy curr.next, so we don't lose the rest of the list.",
-            "highlight": [
-              0,
-              1
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": -1
-              },
-              {
-                "name": "curr",
-                "index": 0
-              },
-              {
-                "name": "next",
-                "index": 1
-              }
-            ],
-            "vars": [
-              {
-                "name": "next",
-                "value": "2"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Rewire: 1.next now points back to prev (null). 1 is now a reversed tail.",
-            "highlight": [
-              0
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": -1
-              },
-              {
-                "name": "curr",
-                "index": 0
-              }
-            ],
-            "vars": [
-              {
-                "name": "1.next",
-                "value": "null"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Slide forward: prev becomes 1, curr becomes 2.",
-            "highlight": [
-              0,
-              1
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": 0
-              },
-              {
-                "name": "curr",
-                "index": 1
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "1"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Save next = 3, then rewire 2.next to point at 1 (prev).",
-            "highlight": [
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": 0
-              },
-              {
-                "name": "curr",
-                "index": 1
-              },
-              {
-                "name": "next",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "2.next",
-                "value": "1"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Slide again: prev becomes 2, curr becomes 3. Chain so far: 2→1→null.",
-            "highlight": [
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": 1
-              },
-              {
-                "name": "curr",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "2"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Repeat for 3 and 4: each node flips its next to the one before it.",
-            "highlight": [
-              2,
-              3
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": 2
-              },
-              {
-                "name": "curr",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "3"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "curr runs off the end (null). prev now sits on 4, the new head: 4→3→2→1→null.",
-            "highlight": [
-              3
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": 3
-              },
-              {
-                "name": "curr",
-                "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "return",
-                "value": "4 (prev)"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          }
-        ]
-      }
-    },
-    {
       "level": "pseudocode",
-      "text": "```\nReverseList(head):\n    prev = null\n    curr = head\n\n    while curr != null:\n        next = curr.next     # save what comes after curr\n        curr.next = prev     # flip this node's arrow backward\n        prev = curr          # prev catches up to curr\n        curr = next          # curr moves to the saved next\n\n    return prev               # prev is the new head\n```\n\nTrace it on `[1,2,3]`: start `prev=null, curr=1`. Save `next=2`, point `1.next=null`, then `prev=1, curr=2`. Save `next=3`, point `2.next=1`, then `prev=2, curr=3`. Save `next=null`, point `3.next=2`, then `prev=3, curr=null`. Loop ends, return `prev=3`, and the list reads `3→2→1`.",
+      "text": "```\nReverseList(head):\n    prev = null\n    curr = head\n\n    while curr != null:\n        next = curr.next      // save the rest of the list before we cut it off\n        curr.next = prev      // reverse this node's arrow\n        prev = curr           // move prev forward\n        curr = next           // move curr forward\n\n    return prev                // prev is the new head once curr falls off the end\n```\n\nTrace it on `[1,2,3]`:\n1. `prev=null, curr=1` → save `next=2`, set `1.next=null`, `prev=1`, `curr=2`\n2. `prev=1, curr=2` → save `next=3`, set `2.next=1`, `prev=2`, `curr=3`\n3. `prev=2, curr=3` → save `next=null`, set `3.next=2`, `prev=3`, `curr=null`\n4. loop ends, return `prev` = node `3`, and the list is now `3→2→1→null`",
       "scene": {
-        "sceneType": "array",
-        "title": "Reversing 1→2→3→4 one link at a time",
+        "sceneType": "linkedList",
+        "title": "Reversing a linked list with prev/curr/next",
         "data": [
           "1",
           "2",
-          "3",
-          "4"
+          "3"
         ],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Start: prev is null, curr is at node 1. No arrows flipped yet.",
+            "caption": "Start: prev is null, curr is at the head (1). The list still points forward: 1 -> 2 -> 3 -> null.",
+            "cells": [
+              "1",
+              "2",
+              "3"
+            ],
             "highlight": [
               0
             ],
@@ -469,22 +501,18 @@
                 "index": -1
               }
             ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "null"
-              },
-              {
-                "name": "curr",
-                "value": "1"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 2
           },
           {
-            "caption": "Save next = 2 before we touch curr's link, so we don't lose the rest of the list.",
+            "caption": "Save next = curr.next (node 2) before we cut the forward link.",
+            "cells": [
+              "1",
+              "2",
+              "3"
+            ],
             "highlight": [
               0,
               1
@@ -503,18 +531,18 @@
                 "index": 1
               }
             ],
-            "vars": [
-              {
-                "name": "next",
-                "value": "2"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 5
           },
           {
-            "caption": "Flip: node 1's next now points to null (prev). Node 1 is officially reversed.",
+            "caption": "Rewire: curr.next = prev, so node 1 now points to null instead of 2.",
+            "cells": [
+              "1 -> null",
+              "2",
+              "3"
+            ],
             "highlight": [
               0
             ],
@@ -532,18 +560,18 @@
                 "index": 1
               }
             ],
-            "vars": [
-              {
-                "name": "1.next",
-                "value": "null"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 6
           },
           {
-            "caption": "Slide forward: prev catches up to node 1, curr moves to node 2.",
+            "caption": "Shuffle pointers forward: prev = curr (node 1), curr = next (node 2).",
+            "cells": [
+              "1 -> null",
+              "2",
+              "3"
+            ],
             "highlight": [
               1
             ],
@@ -555,24 +583,24 @@
               {
                 "name": "curr",
                 "index": 1
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "1"
               },
               {
-                "name": "curr",
-                "value": "2"
+                "name": "next",
+                "index": -1
               }
             ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 8
           },
           {
-            "caption": "Save next = 3, then flip node 2's link to point at node 1.",
+            "caption": "Save next = curr.next (node 3), then rewire node 2 to point back at node 1.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3"
+            ],
             "highlight": [
               1,
               0
@@ -591,18 +619,18 @@
                 "index": 2
               }
             ],
-            "vars": [
-              {
-                "name": "2.next",
-                "value": "1"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 6
           },
           {
-            "caption": "Slide again: prev is now node 2, curr is node 3.",
+            "caption": "Move forward again: prev = node 2, curr = node 3.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3"
+            ],
             "highlight": [
               2
             ],
@@ -614,24 +642,24 @@
               {
                 "name": "curr",
                 "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "2"
               },
               {
-                "name": "curr",
-                "value": "3"
+                "name": "next",
+                "index": -1
               }
             ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 8
           },
           {
-            "caption": "Save next = 4, flip node 3's link back to node 2.",
+            "caption": "Last node: next is null, so rewire node 3 to point back at node 2.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3 -> 2"
+            ],
             "highlight": [
               2,
               1
@@ -647,52 +675,22 @@
               },
               {
                 "name": "next",
-                "index": 3
+                "index": -1
               }
             ],
-            "vars": [
-              {
-                "name": "3.next",
-                "value": "2"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 6
           },
           {
-            "caption": "Slide: prev is node 3, curr is node 4, the last real node.",
+            "caption": "curr becomes null, loop ends. prev sits on node 3, the new head: 3 -> 2 -> 1 -> null.",
+            "cells": [
+              "1 -> null",
+              "2 -> 1",
+              "3 -> 2"
+            ],
             "highlight": [
-              3
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": 2
-              },
-              {
-                "name": "curr",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "3"
-              },
-              {
-                "name": "curr",
-                "value": "4"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 8
-          },
-          {
-            "caption": "Save next = null, flip node 4's link to point at node 3. Now curr becomes null and the loop stops.",
-            "highlight": [
-              3,
               2
             ],
             "pointers": [
@@ -702,45 +700,13 @@
               },
               {
                 "name": "curr",
-                "index": 4
-              },
-              {
-                "name": "next",
-                "index": -1
-              }
-            ],
-            "vars": [
-              {
-                "name": "4.next",
-                "value": "3"
-              },
-              {
-                "name": "curr",
-                "value": "null"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 6
-          },
-          {
-            "caption": "Loop ends. prev sits on node 4, the new head: the list now reads 4→3→2→1.",
-            "highlight": [
-              3,
-              2,
-              1,
-              0
-            ],
-            "pointers": [
-              {
-                "name": "prev",
                 "index": 3
               }
             ],
             "vars": [
               {
                 "name": "return",
-                "value": "4"
+                "value": "prev (node 3)"
               }
             ],
             "windowStart": -1,
@@ -752,19 +718,29 @@
     },
     {
       "level": "solution",
-      "text": "```csharp\npublic ListNode ReverseList(ListNode head) {\n    ListNode prev = null;\n    ListNode curr = head;\n\n    while (curr != null) {\n        ListNode next = curr.next; // remember where curr was headed\n        curr.next = prev;          // reverse this one link\n        prev = curr;               // prev advances to curr\n        curr = next;               // curr advances to the saved next\n    }\n\n    return prev; // curr is null, prev holds the last node visited = new head\n}\n```\n\nWalkthrough: each loop iteration does exactly one link flip and moves both `prev` and `curr` one step forward, so after `n` iterations every original link has been reversed and no node was skipped or duplicated. The saved `next` is what makes this safe — without it, overwriting `curr.next` would strand the rest of the list before you could reach it.\n\n`prev` starts at `null` on purpose: that becomes the new tail's `next`, which is exactly what you want (the old head, now last, should point to nothing).\n\nCost: one pass, O(n) time, O(1) extra space — you're rewiring existing nodes, not allocating new ones.",
+      "text": "```csharp\npublic ListNode ReverseList(ListNode head)\n{\n    ListNode prev = null;   // will end up as the new head\n    ListNode curr = head;   // node we're currently rewiring\n\n    while (curr != null)\n    {\n        ListNode next = curr.next; // save the rest of the list\n        curr.next = prev;          // flip this node's arrow backward\n        prev = curr;                // advance prev\n        curr = next;                // advance curr\n    }\n\n    return prev; // curr is null, prev sits on the old tail — the new head\n}\n```\n\nWalk it on `[1,2,3,4,5]`:\n\n- Start: `prev = null`, `curr = 1`.\n- Each iteration rewires exactly one node: save `curr.next`, flip `curr.next` to point at `prev`, then slide both `prev` and `curr` one step forward.\n- After five iterations `curr` has walked off the end (`null`), and `prev` sits on node `5`, which now points back to `4`, then `3`, then `2`, then `1 → null`.\n- Return `prev`.\n\n**O(n) time** — one pass, one rewire per node. **O(1) space** — three pointers, no matter how long the list is. The empty list works automatically: `curr` starts `null`, the loop never runs, and `prev` stays `null`.",
       "scene": {
-        "sceneType": "array",
-        "title": "Reversing 1→2→3→4 one link at a time",
+        "sceneType": "linkedList",
+        "title": "Reversing a linked list with three pointers",
         "data": [
           "1",
           "2",
           "3",
-          "4"
+          "4",
+          "5"
         ],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Start: prev is null, curr sits on node 1. Nothing reversed yet.",
+            "caption": "Start: prev is null, curr is at node 1. The list still points forward 1→2→3→4→5.",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
             "highlight": [
               0
             ],
@@ -778,52 +754,20 @@
                 "index": 0
               }
             ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "null"
-              },
-              {
-                "name": "curr",
-                "value": "1"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 2
           },
           {
-            "caption": "Save next = 2, the node after curr, before we touch anything.",
-            "highlight": [
-              0,
-              1
+            "caption": "Save next = 2 before we cut the forward link, then flip node 1's arrow: it now points to prev (null).",
+            "cells": [
+              "1→null",
+              "2",
+              "3",
+              "4",
+              "5"
             ],
-            "pointers": [
-              {
-                "name": "prev",
-                "index": -1
-              },
-              {
-                "name": "curr",
-                "index": 0
-              },
-              {
-                "name": "next",
-                "index": 1
-              }
-            ],
-            "vars": [
-              {
-                "name": "next",
-                "value": "2"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 5
-          },
-          {
-            "caption": "Flip curr.next to point at prev (null), so node 1 now points nowhere.",
             "highlight": [
               0
             ],
@@ -841,18 +785,20 @@
                 "index": 1
               }
             ],
-            "vars": [
-              {
-                "name": "1.next",
-                "value": "null"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 6
           },
           {
-            "caption": "Slide prev and curr forward: prev catches curr, curr catches next.",
+            "caption": "Slide both pointers forward: prev is now 1, curr is now 2.",
+            "cells": [
+              "1→null",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
             "highlight": [
               1
             ],
@@ -866,25 +812,22 @@
                 "index": 1
               }
             ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "1"
-              },
-              {
-                "name": "curr",
-                "value": "2"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 8
           },
           {
-            "caption": "Same move on node 2: save next=3, then flip 2.next to point back at 1.",
+            "caption": "Save next = 3, then flip node 2's arrow to point back at 1.",
+            "cells": [
+              "1→null",
+              "2→1",
+              "3",
+              "4",
+              "5"
+            ],
             "highlight": [
-              1,
-              2
+              1
             ],
             "pointers": [
               {
@@ -900,18 +843,20 @@
                 "index": 2
               }
             ],
-            "vars": [
-              {
-                "name": "2.next",
-                "value": "1"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 6
           },
           {
-            "caption": "Advance again: prev is now 2, curr is now 3.",
+            "caption": "Advance again: prev is 2, curr is 3. The reversed chain so far is 2→1→null.",
+            "cells": [
+              "1→null",
+              "2→1",
+              "3",
+              "4",
+              "5"
+            ],
             "highlight": [
               2
             ],
@@ -925,90 +870,96 @@
                 "index": 2
               }
             ],
-            "vars": [
-              {
-                "name": "prev",
-                "value": "2"
-              },
-              {
-                "name": "curr",
-                "value": "3"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 8
           },
           {
-            "caption": "Repeat on node 3: flip 3.next to point at 2, then advance so prev=3, curr=4.",
+            "caption": "Same move on node 3: save next = 4, flip 3 to point at 2.",
+            "cells": [
+              "1→null",
+              "2→1",
+              "3→2",
+              "4",
+              "5"
+            ],
             "highlight": [
-              2,
-              3
+              2
             ],
             "pointers": [
               {
                 "name": "prev",
-                "index": 2
+                "index": 1
               },
               {
                 "name": "curr",
+                "index": 2
+              },
+              {
+                "name": "next",
                 "index": 3
               }
             ],
-            "vars": [
-              {
-                "name": "3.next",
-                "value": "2"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 6
           },
           {
-            "caption": "Last node: flip 4.next to point at 3, then curr runs off the end to null.",
+            "caption": "Keep going through 4 and 5 the same way, each time saving next before rewiring.",
+            "cells": [
+              "1→null",
+              "2→1",
+              "3→2",
+              "4→3",
+              "5→4"
+            ],
             "highlight": [
-              3
+              3,
+              4
             ],
             "pointers": [
               {
                 "name": "prev",
-                "index": 3
-              },
-              {
-                "name": "curr",
                 "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "4.next",
-                "value": "3"
               },
               {
                 "name": "curr",
-                "value": "null"
+                "index": 5
               }
             ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 8
           },
           {
-            "caption": "Loop ends because curr is null. prev sits on node 4, the new head of 4→3→2→1.",
+            "caption": "curr has walked off the end (null), so the loop stops. prev is sitting on node 5 — the new head. Full chain: 5→4→3→2→1→null.",
+            "cells": [
+              "1→null",
+              "2→1",
+              "3→2",
+              "4→3",
+              "5→4"
+            ],
             "highlight": [
-              3
+              4
             ],
             "pointers": [
               {
                 "name": "prev",
-                "index": 3
+                "index": 4
+              },
+              {
+                "name": "curr",
+                "index": 5
               }
             ],
             "vars": [
               {
                 "name": "return",
-                "value": "4"
+                "value": "prev (node 5)"
               }
             ],
             "windowStart": -1,

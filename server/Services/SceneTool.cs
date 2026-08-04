@@ -32,11 +32,11 @@ public static class SceneTool
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["sceneType", "title", "data", "steps"],
+          "required": ["sceneType", "title", "data", "edges", "columns", "steps"],
           "properties": {
             "sceneType": {
               "type": "string",
-              "enum": ["array", "slidingWindow"],
+              "enum": ["array", "slidingWindow", "stack", "linkedList", "tree", "graph", "grid", "dpTable"],
               "description": "Which renderer draws this scene."
             },
             "title": {
@@ -46,7 +46,25 @@ public static class SceneTool
             "data": {
               "type": "array",
               "items": { "type": "string" },
-              "description": "The collection being visualised, as display labels. Four to eight entries reads best."
+              "description": "The nodes or cells being visualised, as display labels. Four to eight reads best for a row; a grid may use more. For tree and graph this is the node list, and an edge refers to a node by its position here."
+            },
+            "edges": {
+              "type": "array",
+              "description": "Links between entries of data, for tree and graph only. Empty for every other sceneType. A tree is edges from parent to child; the root is the node nothing points at.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["from", "to", "label"],
+                "properties": {
+                  "from": { "type": "integer", "description": "Index into data." },
+                  "to": { "type": "integer", "description": "Index into data." },
+                  "label": { "type": "string", "description": "Weight or name, or empty when the edge needs neither." }
+                }
+              }
+            },
+            "columns": {
+              "type": "integer",
+              "description": "Row width for grid and dpTable, which read data row major. 0 for every other sceneType."
             },
             "steps": {
               "type": "array",
@@ -54,16 +72,21 @@ public static class SceneTool
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["caption", "highlight", "pointers", "vars", "windowStart", "windowEnd", "codeLine"],
+                "required": ["caption", "cells", "highlight", "pointers", "vars", "windowStart", "windowEnd", "codeLine"],
                 "properties": {
                   "caption": {
                     "type": "string",
                     "description": "Why this frame happened, in the reader's terms rather than the code's."
                   },
+                  "cells": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "What the structure holds on this frame, replacing data. Empty when the contents did not change. Use it when the values are what moves: a stack pushing and popping, a dpTable filling in, a linked list rewiring. Leave it empty for an array walk, where only the pointers move."
+                  },
                   "highlight": {
                     "type": "array",
                     "items": { "type": "integer" },
-                    "description": "Indices into data to emphasise. Empty when nothing stands out."
+                    "description": "Indices to emphasise, into this frame's cells when it has any and into data otherwise. Empty when nothing stands out."
                   },
                   "pointers": {
                     "type": "array",

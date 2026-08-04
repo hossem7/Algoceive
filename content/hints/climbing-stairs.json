@@ -3,21 +3,150 @@
   "hints": [
     {
       "level": "nudge",
-      "text": "If you know how many ways there are to reach step `n-1` and step `n-2`, can you get the answer for step `n` without recomputing anything? What's the relationship between those three numbers?",
+      "text": "To reach step `n`, your last move was either a 1-step from step `n-1` or a 2-step from step `n-2`. Where have you seen a sequence like that before?",
       "scene": {
         "sceneType": "array",
         "title": "Ways to reach each step",
         "data": [
-          "step 0",
-          "step 1",
-          "step 2",
-          "step 3",
-          "step 4",
-          "step 5"
+          "1",
+          "2",
+          "3",
+          "5",
+          "8"
         ],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Step 0 (the ground): there's exactly 1 way to be here — do nothing.",
+            "caption": "Step 1: only one way to get here, a single 1-step.",
+            "cells": [],
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "n",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Step 2: two ways, 1+1 or a single 2.",
+            "cells": [],
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "n",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Step 3: to get here, come from step 2 (add a 1) or step 1 (add a 2). 2 + 1 = 3.",
+            "cells": [],
+            "highlight": [
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "n",
+                "index": 2
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Step 4: come from step 3 or step 2. 3 + 2 = 5.",
+            "cells": [],
+            "highlight": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "n",
+                "index": 3
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Step 5: come from step 4 or step 3. 5 + 3 = 8.",
+            "cells": [],
+            "highlight": [
+              2,
+              3,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "n",
+                "index": 4
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Notice the pattern: each value is the sum of the two before it. That's the clue.",
+            "cells": [],
+            "highlight": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "pointers": [],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "level": "approach",
+      "text": "This is the Fibonacci recurrence in disguise. The number of ways to reach step `n`, call it `ways(n)`, equals `ways(n-1) + ways(n-2)`, because every path to `n` arrives either by a final single step from `n-1` or a final double step from `n-2`, and those two groups cover all paths with no overlap.\n\nBase cases: `ways(0) = 1` (one way to \"already be there,\" an empty sequence of moves), `ways(1) = 1`.\n\nYou don't need recursion with memoization here, even though it's a valid way to see the overlapping subproblems. Since each answer only depends on the previous two, just keep two running variables and iterate up from 1 to `n`. That gives O(n) time and O(1) space, instead of the O(2^n) blowup of naive recursion.",
+      "scene": {
+        "sceneType": "array",
+        "title": "Climbing Stairs as Fibonacci",
+        "data": [
+          "ways(0)=1",
+          "ways(1)=1",
+          "ways(2)=?",
+          "ways(3)=?",
+          "ways(4)=?",
+          "ways(5)=?"
+        ],
+        "edges": [],
+        "columns": 0,
+        "steps": [
+          {
+            "caption": "Base case: 1 way to stand at step 0 (do nothing).",
+            "cells": [],
             "highlight": [
               0
             ],
@@ -29,8 +158,12 @@
             ],
             "vars": [
               {
-                "name": "ways[0]",
+                "name": "prev2",
                 "value": "1"
+              },
+              {
+                "name": "prev1",
+                "value": "-"
               }
             ],
             "windowStart": -1,
@@ -38,7 +171,8 @@
             "codeLine": 0
           },
           {
-            "caption": "Step 1: only one way to get here, a single 1-step move.",
+            "caption": "Base case: 1 way to reach step 1 (a single 1-step).",
+            "cells": [],
             "highlight": [
               1
             ],
@@ -50,7 +184,11 @@
             ],
             "vars": [
               {
-                "name": "ways[1]",
+                "name": "prev2",
+                "value": "1"
+              },
+              {
+                "name": "prev1",
                 "value": "1"
               }
             ],
@@ -59,10 +197,16 @@
             "codeLine": 0
           },
           {
-            "caption": "Step 2: you arrive either from step 1 (a 1-step) or step 0 (a 2-step). 1 + 1 = 2.",
+            "caption": "Step 2 = ways from step1 (a final 1-step) + ways from step0 (a final 2-step) = 1+1 = 2.",
+            "cells": [
+              "ways(0)=1",
+              "ways(1)=1",
+              "ways(2)=2",
+              "ways(3)=?",
+              "ways(4)=?",
+              "ways(5)=?"
+            ],
             "highlight": [
-              0,
-              1,
               2
             ],
             "pointers": [
@@ -73,7 +217,15 @@
             ],
             "vars": [
               {
-                "name": "ways[2]",
+                "name": "prev2",
+                "value": "1"
+              },
+              {
+                "name": "prev1",
+                "value": "1"
+              },
+              {
+                "name": "cur",
                 "value": "2"
               }
             ],
@@ -82,10 +234,16 @@
             "codeLine": 0
           },
           {
-            "caption": "Step 3: arrive from step 2 or step 1. 2 + 1 = 3.",
+            "caption": "Step 3 = ways(2) + ways(1) = 2+1 = 3, matching 1+1+1, 1+2, 2+1.",
+            "cells": [
+              "ways(0)=1",
+              "ways(1)=1",
+              "ways(2)=2",
+              "ways(3)=3",
+              "ways(4)=?",
+              "ways(5)=?"
+            ],
             "highlight": [
-              1,
-              2,
               3
             ],
             "pointers": [
@@ -96,7 +254,15 @@
             ],
             "vars": [
               {
-                "name": "ways[3]",
+                "name": "prev2",
+                "value": "2"
+              },
+              {
+                "name": "prev1",
+                "value": "2"
+              },
+              {
+                "name": "cur",
                 "value": "3"
               }
             ],
@@ -105,10 +271,16 @@
             "codeLine": 0
           },
           {
-            "caption": "Step 4: arrive from step 3 or step 2. 3 + 2 = 5.",
+            "caption": "Step 4 = ways(3) + ways(2) = 3+2 = 5. Only the last two values ever matter.",
+            "cells": [
+              "ways(0)=1",
+              "ways(1)=1",
+              "ways(2)=2",
+              "ways(3)=3",
+              "ways(4)=5",
+              "ways(5)=?"
+            ],
             "highlight": [
-              2,
-              3,
               4
             ],
             "pointers": [
@@ -119,7 +291,15 @@
             ],
             "vars": [
               {
-                "name": "ways[4]",
+                "name": "prev2",
+                "value": "3"
+              },
+              {
+                "name": "prev1",
+                "value": "3"
+              },
+              {
+                "name": "cur",
                 "value": "5"
               }
             ],
@@ -128,10 +308,16 @@
             "codeLine": 0
           },
           {
-            "caption": "Step 5: arrive from step 4 or step 3. 5 + 3 = 8. Notice each answer only needed the two before it.",
+            "caption": "Step 5 = ways(4) + ways(3) = 5+3 = 8. Same rule, just slide the window forward.",
+            "cells": [
+              "ways(0)=1",
+              "ways(1)=1",
+              "ways(2)=2",
+              "ways(3)=3",
+              "ways(4)=5",
+              "ways(5)=8"
+            ],
             "highlight": [
-              3,
-              4,
               5
             ],
             "pointers": [
@@ -142,164 +328,15 @@
             ],
             "vars": [
               {
-                "name": "ways[5]",
-                "value": "8"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          }
-        ]
-      }
-    },
-    {
-      "level": "approach",
-      "text": "This is a 1D dynamic programming problem, though it's really just Fibonacci in disguise. The number of ways to reach step `i` is `ways(i-1) + ways(i-2)`, because your last move was either a single step from `i-1` or a double step from `i-2` — every distinct path falls into exactly one of those two cases, and they don't overlap.\n\nSo you build up a table from the bottom: `ways[1] = 1`, `ways[2] = 2`, then each next value is the sum of the previous two. You only ever need the last two values, so you don't need an array at all — two running variables are enough.\n\nThat gets you O(n) time and O(1) space, which matters here since `n` can be 45 and a naive recursive solution without memoization would recompute the same subproblems exponentially many times.",
-      "scene": {
-        "sceneType": "array",
-        "title": "Climbing Stairs as building a table",
-        "data": [
-          "step 1",
-          "step 2",
-          "step 3",
-          "step 4",
-          "step 5"
-        ],
-        "steps": [
-          {
-            "caption": "Step 1 has only one way to reach: a single 1-step move.",
-            "highlight": [
-              0
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "vars": [
-              {
-                "name": "ways[1]",
-                "value": "1"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Step 2 has two ways: 1+1, or a single 2. No recurrence needed yet, this is the base case.",
-            "highlight": [
-              1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "vars": [
-              {
-                "name": "ways[1]",
-                "value": "1"
-              },
-              {
-                "name": "ways[2]",
-                "value": "2"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Step 3: last move was either a 1 from step 2, or a 2 from step 1. So ways[3] = ways[2] + ways[1] = 2 + 1 = 3.",
-            "highlight": [
-              1,
-              0,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "ways[3]",
-                "value": "3"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Step 4: ways[4] = ways[3] + ways[2] = 3 + 2 = 5. Same reasoning, just shifted one step over.",
-            "highlight": [
-              2,
-              1,
-              3
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "ways[4]",
-                "value": "5"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Step 5: ways[5] = ways[4] + ways[3] = 5 + 3 = 8. Each answer only depends on the two before it.",
-            "highlight": [
-              3,
-              2,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "ways[5]",
-                "value": "8"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Because we only ever need the previous two values, we can slide two variables forward instead of keeping a whole array — O(1) space.",
-            "highlight": [
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev",
+                "name": "prev2",
                 "value": "5"
               },
               {
-                "name": "curr",
+                "name": "prev1",
+                "value": "5"
+              },
+              {
+                "name": "cur",
                 "value": "8"
               }
             ],
@@ -312,42 +349,31 @@
     },
     {
       "level": "pseudocode",
-      "text": "```\nfunction ClimbStairs(n):\n    if n <= 2: return n\n\n    prev2 = 1   // ways to reach step 1\n    prev1 = 2   // ways to reach step 2\n\n    for i from 3 to n:\n        current = prev1 + prev2\n        prev2 = prev1\n        prev1 = current\n\n    return prev1\n```\n\nEach iteration slides the window of \"last two answers\" forward by one step. By the time `i` reaches `n`, `prev1` holds `ways(n)`.",
+      "text": "```\nfunction ClimbStairs(n):\n    if n <= 1: return 1\n\n    prev2 = 1   # ways(0)\n    prev1 = 1   # ways(1)\n\n    for i from 2 to n:\n        current = prev1 + prev2\n        prev2 = prev1\n        prev1 = current\n\n    return prev1\n```\n\nWalk through `n = 4`: start `prev2=1, prev1=1`.\n- `i=2`: `current = 1+1 = 2` → `prev2=1, prev1=2`\n- `i=3`: `current = 2+1 = 3` → `prev2=2, prev1=3`\n- `i=4`: `current = 3+2 = 5` → `prev2=3, prev1=5`\n\nAnswer is `5`, matching 1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2.",
       "scene": {
         "sceneType": "array",
-        "title": "Building ways[i] = ways[i-1] + ways[i-2]",
+        "title": "Climbing Stairs via running Fibonacci sums",
         "data": [
-          "step1",
-          "step2",
-          "step3",
-          "step4",
-          "step5"
+          "ways(0)=1",
+          "ways(1)=1",
+          "ways(2)=?",
+          "ways(3)=?",
+          "ways(4)=?"
         ],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Base case: 1 way to reach step 1 (just one single move).",
+            "caption": "Base cases: one way to stand on step 0 (do nothing), one way to reach step 1 (single 1-step).",
+            "cells": [
+              "1",
+              "1",
+              "?",
+              "?",
+              "?"
+            ],
             "highlight": [
-              0
-            ],
-            "pointers": [
-              {
-                "name": "prev2",
-                "index": 0
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev2",
-                "value": "1"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 3
-          },
-          {
-            "caption": "Base case: 2 ways to reach step 2 (1+1, or a single 2).",
-            "highlight": [
+              0,
               1
             ],
             "pointers": [
@@ -367,19 +393,25 @@
               },
               {
                 "name": "prev1",
-                "value": "2"
+                "value": "1"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 4
+            "codeLine": 2
           },
           {
-            "caption": "Step 3: last move was either +1 from step2 (2 ways) or +2 from step1 (1 way). Total 3.",
+            "caption": "To reach step 2: last move was a 1-step from step 1, or a 2-step from step 0. Add them.",
+            "cells": [
+              "1",
+              "1",
+              "?",
+              "?",
+              "?"
+            ],
             "highlight": [
               0,
-              1,
-              2
+              1
             ],
             "pointers": [
               {
@@ -391,8 +423,81 @@
                 "index": 1
               },
               {
-                "name": "cur",
+                "name": "i",
                 "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "current",
+                "value": "1+1=2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "ways(2) = 2. Slide the window: prev2 becomes old prev1, prev1 becomes the new value.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "?",
+              "?"
+            ],
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "prev2",
+                "index": 1
+              },
+              {
+                "name": "prev1",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "prev2",
+                "value": "1"
+              },
+              {
+                "name": "prev1",
+                "value": "2"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "To reach step 3: from step 2 via a 1-step, or from step 1 via a 2-step. Add ways(2)+ways(1).",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "?",
+              "?"
+            ],
+            "highlight": [
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "prev2",
+                "index": 1
+              },
+              {
+                "name": "prev1",
+                "index": 2
+              },
+              {
+                "name": "i",
+                "index": 3
               }
             ],
             "vars": [
@@ -403,22 +508,28 @@
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 7
+            "codeLine": 6
           },
           {
-            "caption": "Slide the window: prev2 becomes old prev1 (2), prev1 becomes the new value (3).",
+            "caption": "ways(3) = 3, matching the example: 1+1+1, 1+2, 2+1.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "?"
+            ],
             "highlight": [
-              1,
-              2
+              3
             ],
             "pointers": [
               {
                 "name": "prev2",
-                "index": 1
+                "index": 2
               },
               {
                 "name": "prev1",
-                "index": 2
+                "index": 3
               }
             ],
             "vars": [
@@ -433,27 +544,33 @@
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 9
+            "codeLine": 8
           },
           {
-            "caption": "Step 4: last move was +1 from step3 (3 ways) or +2 from step2 (2 ways). Total 5.",
+            "caption": "To reach step 4: from step 3 via 1-step, or from step 2 via 2-step. Add ways(3)+ways(2).",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "?"
+            ],
             "highlight": [
-              1,
               2,
               3
             ],
             "pointers": [
               {
                 "name": "prev2",
-                "index": 1
-              },
-              {
-                "name": "prev1",
                 "index": 2
               },
               {
-                "name": "cur",
+                "name": "prev1",
                 "index": 3
+              },
+              {
+                "name": "i",
+                "index": 4
               }
             ],
             "vars": [
@@ -464,114 +581,76 @@
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 7
+            "codeLine": 6
           },
           {
-            "caption": "Slide again: prev2=3, prev1=5.",
+            "caption": "ways(4) = 5. Each step only ever needed the previous two values, so O(1) space suffices.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "5"
+            ],
             "highlight": [
-              2,
-              3
-            ],
-            "pointers": [
-              {
-                "name": "prev2",
-                "index": 2
-              },
-              {
-                "name": "prev1",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev2",
-                "value": "3"
-              },
-              {
-                "name": "prev1",
-                "value": "5"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 9
-          },
-          {
-            "caption": "Step 5: last move was +1 from step4 (5 ways) or +2 from step3 (3 ways). Total 8 — that's ways(5).",
-            "highlight": [
-              2,
-              3,
               4
             ],
             "pointers": [
               {
-                "name": "prev2",
-                "index": 2
-              },
-              {
                 "name": "prev1",
-                "index": 3
-              },
-              {
-                "name": "cur",
                 "index": 4
               }
             ],
             "vars": [
               {
-                "name": "current",
-                "value": "5+3=8"
+                "name": "answer",
+                "value": "5"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 7
+            "codeLine": 10
           }
         ]
       }
     },
     {
       "level": "solution",
-      "text": "```csharp\npublic int ClimbStairs(int n)\n{\n    // Base cases: 1 step has 1 way, 2 steps has 2 ways.\n    if (n <= 2) return n;\n\n    int prev2 = 1; // ways to reach step (i-2)\n    int prev1 = 2; // ways to reach step (i-1)\n\n    for (int i = 3; i <= n; i++)\n    {\n        int current = prev1 + prev2; // last move was 1 step (from prev1) or 2 steps (from prev2)\n        prev2 = prev1;\n        prev1 = current;\n    }\n\n    return prev1;\n}\n```\n\nWhy it works: to land on step `i`, your final move was either a single step from step `i-1`, or a double step from step `i-2`. Those two cases cover every path and never overlap, so the counts just add: `ways(i) = ways(i-1) + ways(i-2)`. That's exactly the Fibonacci recurrence, seeded with `ways(1) = 1` and `ways(2) = 2`.\n\nThe loop walks `i` from 3 up to `n`, each time computing the new total from the two before it and sliding the window forward. Since we only ever need the last two values, we keep them in `prev1` and `prev2` instead of a full array.\n\nCost: O(n) time, O(1) space — a big improvement over plain recursion, which would redo the same subproblems exponentially many times without memoization.",
+      "text": "```csharp\npublic int ClimbStairs(int n)\n{\n    // ways(0) = 1, ways(1) = 1 — base cases\n    if (n <= 1) return 1;\n\n    int prev2 = 1; // ways(i-2)\n    int prev1 = 1; // ways(i-1)\n\n    for (int i = 2; i <= n; i++)\n    {\n        int current = prev1 + prev2; // last move was 1 step (prev1) or 2 steps (prev2)\n        prev2 = prev1;\n        prev1 = current;\n    }\n\n    return prev1;\n}\n```\n\n**Why it works:** `ways(i)` counts every distinct sequence of 1s and 2s summing to `i`. Split those sequences by their last move: if it ended in a 1-step, the rest sums to `i-1`, contributing `ways(i-1)` sequences; if it ended in a 2-step, the rest sums to `i-2`, contributing `ways(i-2)`. Every valid sequence falls into exactly one of these groups, so they add up cleanly with no double-counting.\n\n**Cost:** one pass from `2` to `n`, tracking just two integers, so `O(n)` time and `O(1)` space. No recursion stack, no memo table needed — the recurrence only ever looks one and two steps back.",
       "scene": {
-        "sceneType": "array",
-        "title": "Climbing Stairs via running sums (n = 5)",
+        "sceneType": "dpTable",
+        "title": "Climbing Stairs — building ways(i) from ways(i-1) and ways(i-2)",
         "data": [
-          "step1=1",
-          "step2=2",
-          "step3=?",
-          "step4=?",
-          "step5=?"
+          "ways(0)=1",
+          "ways(1)=1",
+          "ways(2)=?",
+          "ways(3)=?",
+          "ways(4)=?",
+          "ways(5)=?"
         ],
+        "edges": [],
+        "columns": 6,
         "steps": [
           {
-            "caption": "Base case: 1 step has exactly 1 way to reach it.",
+            "caption": "Base cases: one way to stand at step 0 (do nothing), one way to reach step 1 (a single 1-step).",
+            "cells": [
+              "1",
+              "1",
+              "?",
+              "?",
+              "?",
+              "?"
+            ],
             "highlight": [
-              0
-            ],
-            "pointers": [
-              {
-                "name": "prev2",
-                "index": 0
-              }
-            ],
-            "vars": [
-              {
-                "name": "prev2",
-                "value": "1"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 4
-          },
-          {
-            "caption": "Base case: 2 steps has 2 ways (1+1 or a single 2).",
-            "highlight": [
+              0,
               1
             ],
             "pointers": [
               {
+                "name": "prev2",
+                "index": 0
+              },
+              {
                 "name": "prev1",
                 "index": 1
               }
@@ -583,18 +662,24 @@
               },
               {
                 "name": "prev1",
-                "value": "2"
+                "value": "1"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 5
+            "codeLine": 3
           },
           {
-            "caption": "To reach step 3, the last move was either a 1-step from step 2, or a 2-step from step 1. So ways(3) = 2 + 1 = 3.",
+            "caption": "ways(2) = ways(1) + ways(0) = 1 + 1 = 2. Last move was either a 1-step from step 1 or a 2-step from step 0.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "?",
+              "?",
+              "?"
+            ],
             "highlight": [
-              0,
-              1,
               2
             ],
             "pointers": [
@@ -614,7 +699,7 @@
             "vars": [
               {
                 "name": "current",
-                "value": "3"
+                "value": "2"
               }
             ],
             "windowStart": -1,
@@ -622,7 +707,15 @@
             "codeLine": 9
           },
           {
-            "caption": "Slide the window: prev2 becomes old prev1 (2), prev1 becomes the new value (3).",
+            "caption": "Slide the window: prev2 becomes old prev1 (1), prev1 becomes the new value (2).",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "?",
+              "?",
+              "?"
+            ],
             "highlight": [
               1,
               2
@@ -640,11 +733,11 @@
             "vars": [
               {
                 "name": "prev2",
-                "value": "2"
+                "value": "1"
               },
               {
                 "name": "prev1",
-                "value": "3"
+                "value": "2"
               }
             ],
             "windowStart": -1,
@@ -652,10 +745,16 @@
             "codeLine": 11
           },
           {
-            "caption": "To reach step 4: last move from step 3 (3 ways) or step 2 (2 ways). ways(4) = 3 + 2 = 5.",
+            "caption": "ways(3) = ways(2) + ways(1) = 2 + 1 = 3. Matches the example: 1+1+1, 1+2, 2+1.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "?",
+              "?"
+            ],
             "highlight": [
-              1,
-              2,
               3
             ],
             "pointers": [
@@ -675,7 +774,7 @@
             "vars": [
               {
                 "name": "current",
-                "value": "5"
+                "value": "3"
               }
             ],
             "windowStart": -1,
@@ -683,7 +782,15 @@
             "codeLine": 9
           },
           {
-            "caption": "Slide again: prev2 becomes 3, prev1 becomes 5.",
+            "caption": "Slide again: prev2 = 2, prev1 = 3. Only the last two values matter, so no history table is needed.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "?",
+              "?"
+            ],
             "highlight": [
               2,
               3
@@ -701,11 +808,11 @@
             "vars": [
               {
                 "name": "prev2",
-                "value": "3"
+                "value": "2"
               },
               {
                 "name": "prev1",
-                "value": "5"
+                "value": "3"
               }
             ],
             "windowStart": -1,
@@ -713,10 +820,16 @@
             "codeLine": 11
           },
           {
-            "caption": "To reach step 5: last move from step 4 (5 ways) or step 3 (3 ways). ways(5) = 5 + 3 = 8.",
+            "caption": "ways(4) = ways(3) + ways(2) = 3 + 2 = 5.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "5",
+              "?"
+            ],
             "highlight": [
-              2,
-              3,
               4
             ],
             "pointers": [
@@ -736,7 +849,7 @@
             "vars": [
               {
                 "name": "current",
-                "value": "8"
+                "value": "5"
               }
             ],
             "windowStart": -1,
@@ -744,25 +857,41 @@
             "codeLine": 9
           },
           {
-            "caption": "Loop ends at i = n = 5. prev1 now holds the final answer: 8 distinct ways.",
+            "caption": "ways(5) = ways(4) + ways(3) = 5 + 3 = 8. Each step only ever needed the previous two values.",
+            "cells": [
+              "1",
+              "1",
+              "2",
+              "3",
+              "5",
+              "8"
+            ],
             "highlight": [
-              4
+              5
             ],
             "pointers": [
               {
+                "name": "prev2",
+                "index": 3
+              },
+              {
                 "name": "prev1",
                 "index": 4
+              },
+              {
+                "name": "i",
+                "index": 5
               }
             ],
             "vars": [
               {
-                "name": "result",
+                "name": "current",
                 "value": "8"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 14
+            "codeLine": 9
           }
         ]
       }

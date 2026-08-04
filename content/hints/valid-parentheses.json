@@ -3,160 +3,92 @@
   "hints": [
     {
       "level": "nudge",
-      "text": "When you hit a closing bracket, which opener does it need to match — the very first one you saw, or the most recent one still unmatched?",
+      "text": "When you hit a closing bracket, which opening bracket does it need to match — the very first one you saw, or the most recent one still unclosed?",
       "scene": {
-        "sceneType": "array",
+        "sceneType": "stack",
         "title": "Matching the most recent opener",
-        "data": [
-          "(",
-          "[",
-          "]",
-          ")"
-        ],
+        "data": [],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "'(' is an opener, remember it.",
+            "caption": "Start scanning '([)]' with an empty stack.",
+            "cells": [],
+            "highlight": [],
+            "pointers": [],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'(' is an opener, push it.",
+            "cells": [
+              "("
+            ],
             "highlight": [
               0
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[(]"
-              }
-            ],
+            "pointers": [],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 0
           },
           {
-            "caption": "'[' is also an opener, remember it too. Now two openers are waiting.",
+            "caption": "'[' is also an opener, push it on top.",
+            "cells": [
+              "(",
+              "["
+            ],
             "highlight": [
               1
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[(, []"
-              }
-            ],
+            "pointers": [],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 0
           },
           {
-            "caption": "']' arrives. It must match the most recently opened bracket, which is '['.",
+            "caption": "')' shows up. It needs to match the TOP of the stack, which is '[', not the '(' underneath.",
+            "cells": [
+              "(",
+              "["
+            ],
             "highlight": [
-              1,
-              2
+              1
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[(, []"
-              }
-            ],
+            "pointers": [],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 0
           },
           {
-            "caption": "Match found, so '[' is removed. Only '(' is left waiting.",
+            "caption": "'[' does not match ')', so this string is already broken.",
+            "cells": [
+              "(",
+              "["
+            ],
             "highlight": [
-              2
+              1
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[(]"
-              }
-            ],
+            "pointers": [],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 0
           },
           {
-            "caption": "')' arrives. It must match the most recently opened bracket, which is now '('.",
-            "highlight": [
-              0,
-              3
+            "caption": "The key idea: a closer must match the most recently opened, still-unclosed bracket — that's exactly what a stack tracks.",
+            "cells": [
+              "(",
+              "["
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[(]"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Match found, '(' is removed. Nothing left waiting.",
-            "highlight": [
-              3
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[]"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Every opener got closed in the right order, so the string is valid.",
             "highlight": [],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[] empty"
-              }
-            ],
+            "pointers": [],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
             "codeLine": 0
@@ -166,34 +98,42 @@
     },
     {
       "level": "approach",
-      "text": "**Pattern: stack.**\n\nEvery time you see an opening bracket, you don't know yet what it will need to match — you just know it's \"waiting.\" The key fact is that whichever opener you saw *most recently* is the one that must be closed *first*. That \"most recent thing waiting\" behavior is exactly what a stack gives you.\n\nSo: walk the string once. Push openers onto the stack. When you see a closer, check it against whatever is on top of the stack — that's the opener it's obligated to match. If it matches, pop it and move on. If it doesn't match (or the stack is empty when you needed something to match), the string is invalid immediately.\n\nAt the end, if the stack is empty, every opener found its closer — valid. If anything's left on the stack, some opener was never closed — invalid.\n\nThis is O(n) time, O(n) space, one pass, no backtracking needed — the stack naturally enforces \"correct order\" for you.",
+      "text": "This is a stack problem because \"most recent unclosed opener\" is exactly last-in-first-out behavior.\n\nWalk the string left to right. Every time you see an opening bracket, push it. Every time you see a closing bracket, look at the top of the stack: if it's the matching opener, pop it and continue; if it's anything else (or the stack is empty), the string is invalid immediately.\n\nAt the end, the string is valid only if the stack is empty — if openers are left over, something never got closed.\n\nThis runs in O(n) time and O(n) space, one pass, constant work per character.",
       "scene": {
-        "sceneType": "array",
+        "sceneType": "stack",
         "title": "Matching brackets with a stack",
-        "data": [
-          "(",
-          "[",
-          "]",
-          "(",
-          ")",
-          ")"
-        ],
+        "data": [],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "'(' is an opener, push it. Stack waiting: [ ( ]",
+            "caption": "String is \"( [ ] )\". Start with an empty stack.",
+            "cells": [],
+            "highlight": [],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "char",
+                "value": "-"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "'(' is an opener, push it.",
+            "cells": [
+              "("
+            ],
             "highlight": [
               0
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
+            "pointers": [],
             "vars": [
               {
-                "name": "stack",
-                "value": "( "
+                "name": "char",
+                "value": "("
               }
             ],
             "windowStart": -1,
@@ -201,20 +141,19 @@
             "codeLine": 0
           },
           {
-            "caption": "'[' is an opener too, push it. Now the most recent unmatched opener is '['.",
+            "caption": "'[' is an opener, push it too.",
+            "cells": [
+              "(",
+              "["
+            ],
             "highlight": [
               1
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
+            "pointers": [],
             "vars": [
               {
-                "name": "stack",
-                "value": "( ["
+                "name": "char",
+                "value": "["
               }
             ],
             "windowStart": -1,
@@ -222,21 +161,18 @@
             "codeLine": 0
           },
           {
-            "caption": "']' is a closer — it must match the top of the stack, which is '['. It matches, so pop it.",
+            "caption": "']' is a closer. Top of stack is '[', which matches — pop it.",
+            "cells": [
+              "("
+            ],
             "highlight": [
-              1,
-              2
+              0
             ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
+            "pointers": [],
             "vars": [
               {
-                "name": "stack",
-                "value": "("
+                "name": "char",
+                "value": "]"
               }
             ],
             "windowStart": -1,
@@ -244,87 +180,44 @@
             "codeLine": 0
           },
           {
-            "caption": "'(' is an opener, push it. Now the most recent unmatched opener is this '('.",
-            "highlight": [
-              3
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "( ("
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "')' is a closer — top of stack is '(', they match, pop it.",
-            "highlight": [
-              3,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "("
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "')' is a closer — top of stack is the very first '(', matches, pop it.",
-            "highlight": [
-              0,
-              5
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "(empty)"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 0
-          },
-          {
-            "caption": "Stack is empty at the end — every opener found its closer in the right order. Valid.",
+            "caption": "')' is a closer. Top of stack is '(', which matches — pop it.",
+            "cells": [],
             "highlight": [],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 6
-              }
-            ],
+            "pointers": [],
             "vars": [
               {
-                "name": "stack",
-                "value": "(empty)"
-              },
+                "name": "char",
+                "value": ")"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Stack is empty at the end of the string, so every opener got closed correctly.",
+            "cells": [],
+            "highlight": [],
+            "pointers": [],
+            "vars": [
               {
                 "name": "result",
                 "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 0
+          },
+          {
+            "caption": "Contrast: if a closer's type didn't match the top, or the stack were empty when a closer arrived, we'd return false right there.",
+            "cells": [],
+            "highlight": [],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "lesson",
+                "value": "mismatch or empty stack -> invalid"
               }
             ],
             "windowStart": -1,
@@ -336,162 +229,85 @@
     },
     {
       "level": "pseudocode",
-      "text": "```\nfunction IsValid(s):\n    stack = empty stack\n    pairs = { ')':'(', ']':'[', '}':'{' }\n\n    for each char c in s:\n        if c is an opener ('(', '[', '{'):\n            push c onto stack\n        else:  // c is a closer\n            if stack is empty:\n                return false          // nothing to match against\n            top = pop stack\n            if top != pairs[c]:\n                return false          // wrong type of opener\n\n    return stack is empty   // every opener got closed\n```\n\nWalk through `\"([)]\"` in your head with this: it should fail at the `)` because the top of the stack is `[`, not `(`. That's the order violation the stack catches automatically.",
+      "text": "```\nfunction IsValid(s):\n    stack = empty stack\n    pairs = { ')':'(', ']':'[', '}':'{' }\n\n    for each char c in s:\n        if c is an opening bracket ('(', '[', '{'):\n            push c onto stack\n        else:\n            // c is a closer\n            if stack is empty:\n                return false\n            top = pop stack\n            if top != pairs[c]:\n                return false\n\n    return stack is empty\n```\n\nKey points:\n1. Opening bracket → always push, no checks needed.\n2. Closing bracket → must have something to pop, and it must be the exact matching opener.\n3. At the very end, an empty stack means everything got closed; a non-empty stack means some opener never found its partner.",
       "scene": {
-        "sceneType": "array",
-        "title": "Validating \"([)]\" with a stack",
-        "data": [
-          "(",
-          "[",
-          ")",
-          "]"
-        ],
+        "sceneType": "stack",
+        "title": "Validating \"([)]\" vs \"([])\"",
+        "data": [],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Start scanning. Stack is empty.",
+            "caption": "Start with s = \"([)]\". Stack is empty.",
+            "cells": [],
             "highlight": [],
             "pointers": [
               {
-                "name": "i",
-                "index": 0
+                "name": "c",
+                "index": -1
               }
             ],
             "vars": [
               {
-                "name": "stack",
-                "value": "[]"
+                "name": "s",
+                "value": "( [ ) ]"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 5
+            "codeLine": 2
           },
           {
-            "caption": "'(' is an opener, push it. Stack now holds one waiting opener.",
+            "caption": "'(' is an opener, push it.",
+            "cells": [
+              "("
+            ],
             "highlight": [
               0
             ],
             "pointers": [
               {
-                "name": "i",
+                "name": "c",
                 "index": 0
               }
             ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[ ( ]"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 7
+            "codeLine": 6
           },
           {
-            "caption": "'[' is an opener too, push it on top. It's now the most recent unmatched opener.",
+            "caption": "'[' is an opener, push it too.",
+            "cells": [
+              "(",
+              "["
+            ],
             "highlight": [
               1
             ],
             "pointers": [
               {
-                "name": "i",
+                "name": "c",
                 "index": 1
               }
             ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[ ( , [ ]"
-              }
-            ],
+            "vars": [],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 7
+            "codeLine": 6
           },
           {
-            "caption": "')' is a closer. It must match whatever is on top of the stack right now.",
+            "caption": "')' is a closer. Pop the top: it's '[', but ')' needs '('. Mismatch — return false right away.",
+            "cells": [
+              "(",
+              "["
+            ],
             "highlight": [
-              2
+              1
             ],
             "pointers": [
               {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[ ( , [ ]"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 10
-          },
-          {
-            "caption": "Pop the top: it's '['. But ')' needs '(', not '['. Mismatch.",
-            "highlight": [
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "stack",
-                "value": "[ ( ]"
-              },
-              {
-                "name": "top",
-                "value": "["
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 11
-          },
-          {
-            "caption": "The closer and the most recent opener don't agree, so the order is broken here.",
-            "highlight": [
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "top",
-                "value": "["
-              },
-              {
-                "name": "expected",
-                "value": "("
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 12
-          },
-          {
-            "caption": "Return false immediately — no need to look at the rest of the string.",
-            "highlight": [
-              0,
-              1,
-              2,
-              3
-            ],
-            "pointers": [
-              {
-                "name": "i",
+                "name": "c",
                 "index": 2
               }
             ],
@@ -503,26 +319,98 @@
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 12
+            "codeLine": 11
+          },
+          {
+            "caption": "Now try the valid string \"([])\" from scratch. Push '(' then '['.",
+            "cells": [
+              "(",
+              "["
+            ],
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "c",
+                "index": 1
+              }
+            ],
+            "vars": [
+              {
+                "name": "s",
+                "value": "( [ ] )"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 6
+          },
+          {
+            "caption": "']' is a closer. Top is '[', which matches. Pop it.",
+            "cells": [
+              "("
+            ],
+            "highlight": [
+              0
+            ],
+            "pointers": [
+              {
+                "name": "c",
+                "index": 1
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "')' is a closer. Top is '(', which matches. Pop it.",
+            "cells": [],
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "c",
+                "index": 0
+              }
+            ],
+            "vars": [],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 10
+          },
+          {
+            "caption": "Stack is empty at the end — every opener found its closer. Return true.",
+            "cells": [],
+            "highlight": [],
+            "pointers": [],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 13
           }
         ]
       }
     },
     {
       "level": "solution",
-      "text": "```csharp\npublic bool IsValid(string s)\n{\n    var stack = new Stack<char>();\n    var pairs = new Dictionary<char, char>\n    {\n        [')'] = '(',\n        [']'] = '[',\n        ['}'] = '{'\n    };\n\n    foreach (char c in s)\n    {\n        if (c == '(' || c == '[' || c == '{')\n        {\n            stack.Push(c);\n        }\n        else\n        {\n            if (stack.Count == 0 || stack.Pop() != pairs[c])\n                return false;\n        }\n    }\n\n    return stack.Count == 0;\n}\n```\n\nWalkthrough: openers get pushed as they're seen. Each closer must match whatever is currently on top — that's the most recently opened, still-unclosed bracket, which is exactly the ordering rule the problem demands. If the stack is empty when a closer arrives, there's nothing for it to close, so it's invalid. If the top doesn't match the closer's expected type, the nesting is wrong. At the end, an empty stack means every opener got paired off; a non-empty stack means something was left dangling.\n\nOne pass through the string, O(n) time, O(n) space for the stack in the worst case (all openers, like `\"(((((\"`).",
+      "text": "```csharp\npublic bool IsValid(string s) {\n    // Stack holds open brackets we're still waiting to close.\n    var stack = new Stack<char>();\n    var pairs = new Dictionary<char, char> {\n        [')'] = '(',\n        [']'] = '[',\n        ['}'] = '{'\n    };\n\n    foreach (char c in s) {\n        if (c == '(' || c == '[' || c == '{') {\n            stack.Push(c);\n        } else {\n            // c is a closer: need a matching opener on top\n            if (stack.Count == 0 || stack.Pop() != pairs[c]) {\n                return false;\n            }\n        }\n    }\n\n    // Valid only if every opener found its closer\n    return stack.Count == 0;\n}\n```\n\nWhy it works: the stack always holds the openers that are still \"waiting,\" with the most recent one on top. Since a closer must match the most recently opened bracket, checking against `stack.Peek()`/`Pop()` is exactly the right comparison. If a closer shows up with nothing to match (empty stack) or the wrong type on top, you know right away the string is broken — no need to keep scanning. If you make it to the end with leftover openers, those never got closed, so it's still invalid.\n\nTime: O(n), one pass over the string. Space: O(n) worst case, e.g. `\"(((((\"`, where the stack holds every character.",
       "scene": {
-        "sceneType": "array",
-        "title": "Matching brackets with a stack",
-        "data": [
-          "(",
-          "[",
-          ")",
-          "]"
-        ],
+        "sceneType": "stack",
+        "title": "Valid Parentheses via Stack: \"{[()]}\"",
+        "data": [],
+        "edges": [],
+        "columns": 0,
         "steps": [
           {
-            "caption": "Start scanning. Stack is empty.",
+            "caption": "Start scanning s = \"{[()]}\". Stack is empty.",
+            "cells": [],
             "highlight": [],
             "pointers": [
               {
@@ -532,16 +420,19 @@
             ],
             "vars": [
               {
-                "name": "stack",
-                "value": "[]"
+                "name": "char",
+                "value": "none"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 9
+            "codeLine": 2
           },
           {
-            "caption": "'(' is an opener, push it. Stack now waits to see it closed.",
+            "caption": "'{' is an opener, push it. Stack now waits for a matching '}'.",
+            "cells": [
+              "{"
+            ],
             "highlight": [
               0
             ],
@@ -553,16 +444,20 @@
             ],
             "vars": [
               {
-                "name": "stack",
-                "value": "[ ( ]"
+                "name": "char",
+                "value": "{"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 11
+            "codeLine": 8
           },
           {
-            "caption": "'[' is also an opener, push it on top. It's now the most recent unclosed bracket.",
+            "caption": "'[' is an opener, push it on top of '{'.",
+            "cells": [
+              "{",
+              "["
+            ],
             "highlight": [
               1
             ],
@@ -574,8 +469,63 @@
             ],
             "vars": [
               {
-                "name": "stack",
-                "value": "[ ( , [ ]"
+                "name": "char",
+                "value": "["
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "'(' is an opener, push it. Now the top three are (, [, {.",
+            "cells": [
+              "{",
+              "[",
+              "("
+            ],
+            "highlight": [
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "char",
+                "value": "("
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 8
+          },
+          {
+            "caption": "')' is a closer. Pop the top: it's '(', which matches. Good, discard both.",
+            "cells": [
+              "{",
+              "["
+            ],
+            "highlight": [
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "vars": [
+              {
+                "name": "char",
+                "value": ")"
+              },
+              {
+                "name": "popped",
+                "value": "("
               }
             ],
             "windowStart": -1,
@@ -583,81 +533,76 @@
             "codeLine": 11
           },
           {
-            "caption": "')' is a closer. Pop the top of the stack: it's '[', but ')' needs '('. Mismatch!",
+            "caption": "']' is a closer. Pop the top: it's '[', which matches. Discard both.",
+            "cells": [
+              "{"
+            ],
             "highlight": [
-              2
+              0
             ],
             "pointers": [
               {
                 "name": "i",
-                "index": 2
+                "index": 1
               }
             ],
             "vars": [
               {
-                "name": "stack",
-                "value": "popped [ , expected ("
+                "name": "char",
+                "value": "]"
+              },
+              {
+                "name": "popped",
+                "value": "["
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 16
+            "codeLine": 11
           },
           {
-            "caption": "Since the popped opener doesn't match the closer's required type, return false right away.",
-            "highlight": [
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "vars": [
-              {
-                "name": "result",
-                "value": "false"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 16
-          },
-          {
-            "caption": "No need to check the rest of the string ('[]') — the order was already violated.",
-            "highlight": [
-              3
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "vars": [
-              {
-                "name": "result",
-                "value": "false"
-              }
-            ],
-            "windowStart": -1,
-            "windowEnd": -1,
-            "codeLine": 16
-          },
-          {
-            "caption": "Compare: '()[]{}' would push and pop cleanly each time, leaving an empty stack — that one returns true.",
+            "caption": "'}' is a closer. Pop the top: it's '{', which matches. Stack is now empty.",
+            "cells": [],
             "highlight": [],
-            "pointers": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
             "vars": [
               {
-                "name": "lesson",
-                "value": "top of stack = most recent unmatched opener"
+                "name": "char",
+                "value": "}"
+              },
+              {
+                "name": "popped",
+                "value": "{"
               }
             ],
             "windowStart": -1,
             "windowEnd": -1,
-            "codeLine": 20
+            "codeLine": 11
+          },
+          {
+            "caption": "End of string reached and the stack is empty: every opener found its closer, in the right order. Valid!",
+            "cells": [],
+            "highlight": [],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "vars": [
+              {
+                "name": "result",
+                "value": "true"
+              }
+            ],
+            "windowStart": -1,
+            "windowEnd": -1,
+            "codeLine": 16
           }
         ]
       }
