@@ -22,7 +22,18 @@ public static class SceneValidator
 {
     /// <summary>Renderers the client actually has. Anything else falls back to array.</summary>
     private static readonly HashSet<string> KnownSceneTypes =
-        new(StringComparer.Ordinal) { "array", "slidingWindow" };
+        new(StringComparer.Ordinal)
+        {
+            "array", "slidingWindow", "stack", "linkedList", "tree", "graph", "grid", "dpTable",
+        };
+
+    /// <summary>Scene types that read <see cref="Scene.Data"/> row major.</summary>
+    private static readonly HashSet<string> GridSceneTypes =
+        new(StringComparer.Ordinal) { "grid", "dpTable" };
+
+    /// <summary>Scene types drawn from the edge list rather than as a row.</summary>
+    private static readonly HashSet<string> LinkedSceneTypes =
+        new(StringComparer.Ordinal) { "tree", "graph" };
 
     private const string FallbackSceneType = "array";
 
@@ -32,6 +43,7 @@ public static class SceneValidator
     public const int MaxSteps = 120;
     public const int MaxPointers = 6;
     public const int MaxVars = 8;
+    public const int MaxEdges = 96;
 
     private const int MaxTitleLength = 120;
     private const int MaxCaptionLength = 240;
@@ -97,6 +109,16 @@ public static class SceneValidator
             steps.Add(Validate(step, data.Count, problems));
         }
 
+        var sceneType = raw.SceneType;
+        if (!KnownSceneTypes.Contains(sceneType))
+        {
+            problems.Add($"Unknown sceneType '{sceneType}', falling back to '{FallbackSceneType}'.");
+            sceneType = FallbackSceneType;
+        }
+
+        var edges = ValidateEdges(raw.Edges, data.Count, sceneType, problems);
+        var columns = ValidateColumns(raw.Columns, data.Count, sceneType, problems);
+
         if (raw.Steps.Count > MaxSteps)
         {
             problems.Add($"Dropped {raw.Steps.Count - MaxSteps} steps beyond the {MaxSteps} step limit.");
@@ -108,26 +130,110 @@ public static class SceneValidator
             return false;
         }
 
-        var sceneType = raw.SceneType;
-        if (!KnownSceneTypes.Contains(sceneType))
-        {
-            problems.Add($"Unknown sceneType '{sceneType}', falling back to '{FallbackSceneType}'.");
-            sceneType = FallbackSceneType;
-        }
-
         scene = new Scene
         {
             SceneType = sceneType,
             Title = Truncate(raw.Title, MaxTitleLength),
             Data = data,
+            Edges = edges,
+            Columns = columns,
             Steps = steps,
         };
 
         return true;
     }
 
-    private static Step Validate(Step step, int dataCount, List<string> problems)
+    /// <summary>
+    /// Edges are structure rather than decoration, so a bad one is dropped
+    /// rather than clamped: an edge pointing at a node that does not exist has
+    /// no defensible substitute, and inventing one would draw a relationship the
+    /// algorithm never had.
+    /// </summary>
+    private static List<Edge> ValidateEdges(
+        IReadOnlyList<Edge> raw,
+        int dataCount,
+        string sceneType,
+        List<string> problems)
     {
+        // Edges on a row of cells are meaningless, and keeping them would let a
+        // mislabelled scene smuggle in a structure the renderer cannot draw.
+        if (!LinkedSceneTypes.Contains(sceneType))
+        {
+            if (raw.Count > 0)
+            {
+                problems.Add($"Dropped {raw.Count} edges: '{sceneType}' scenes do not draw them.");
+            }
+
+            return [];
+        }
+
+        if (raw.Count > MaxEdges)
+        {
+            problems.Add($"Truncated edges from {raw.Count} to {MaxEdges}.");
+        }
+
+        var edges = new List<Edge>();
+        var seen = new HashSet<(int, int)>();
+
+        foreach (var edge in raw.Take(MaxEdges))
+        {
+            var inRange = edge.From >= 0 && edge.From < dataCount
+                && edge.To >= 0 && edge.To < dataCount;
+
+            if (!inRange)
+            {
+                problems.Add($"Dropped edge {edge.From}->{edge.To}, outside 0..{dataCount - 1}.");
+                continue;
+            }
+
+            if (edge.From == edge.To)
+            {
+                problems.Add($"Dropped self edge on node {edge.From}.");
+                continue;
+            }
+
+            // A duplicate would draw twice in the same place, which reads as a
+            // rendering bug rather than as data.
+            if (!seen.Add((edge.From, edge.To)))
+            {
+                continue;
+            }
+
+            edges.Add(edge with { Label = Truncate(edge.Label, MaxLabelLength) });
+        }
+
+        return edges;
+    }
+
+    /// <summary>
+    /// A grid with no width is a row, which is what the array renderer already
+    /// does better, so an unusable width falls back to one row rather than
+    /// leaving the renderer to divide by zero.
+    /// </summary>
+    private static int ValidateColumns(int raw, int dataCount, string sceneType, List<string> problems)
+    {
+        if (!GridSceneTypes.Contains(sceneType))
+        {
+            return 0;
+        }
+
+        if (raw <= 0 || raw > dataCount)
+        {
+            problems.Add($"Clamped columns from {raw} to {dataCount} for a '{sceneType}' scene.");
+            return dataCount;
+        }
+
+        return raw;
+    }
+
+    private static Step Validate(Step step, int sceneDataCount, List<string> problems)
+    {
+        // A frame that states its own contents is validated against those. A
+        // stack is the reason this exists: on the frame after three pushes there
+        // are three cells to point at, not however many the scene declared.
+        var cells = Clamp(step.Cells, MaxData, problems, "step cells", label => Truncate(label, MaxLabelLength));
+        var dataCount = cells.Count > 0 ? cells.Count : sceneDataCount;
+
         // A highlight is decoration, so an out of range one is dropped. A
         // pointer is part of the algorithm's state, so it is clamped instead:
         // losing it entirely would be a bigger lie than moving it one cell.
@@ -172,6 +278,7 @@ public static class SceneValidator
         return new Step
         {
             Caption = Truncate(step.Caption, MaxCaptionLength),
+            Cells = cells,
             Highlight = highlight,
             Pointers = pointers,
             Vars = vars,

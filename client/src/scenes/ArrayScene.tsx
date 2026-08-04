@@ -1,5 +1,5 @@
 import { ArrayTrack } from './ArrayTrack'
-import type { ArrayScene as ArraySceneData, SceneRendererProps } from './types'
+import { cellsOf, type ArrayScene as ArraySceneData, type SceneRendererProps } from './types'
 
 /**
  * The default renderer, and the right one for most of the Blind 75: two
@@ -7,5 +7,5 @@ import type { ArrayScene as ArraySceneData, SceneRendererProps } from './types'
  * linear collection.
  */
 export function ArrayScene({ scene, step }: SceneRendererProps<ArraySceneData>) {
-  return <ArrayTrack data={scene.data} step={step} showWindow={false} />
+  return <ArrayTrack data={cellsOf(scene, step)} step={step} showWindow={false} />
 }

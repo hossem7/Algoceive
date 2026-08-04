@@ -1,5 +1,5 @@
 import { ArrayTrack } from './ArrayTrack'
-import type { SceneRendererProps, SlidingWindowScene as SlidingWindowSceneData } from './types'
+import { cellsOf, type SceneRendererProps, type SlidingWindowScene as SlidingWindowSceneData } from './types'
 
 /**
  * The same row as ArrayScene, with the window span shaded and everything
@@ -8,5 +8,5 @@ import type { SceneRendererProps, SlidingWindowScene as SlidingWindowSceneData }
  * the thing your eye tracks as the bounds move.
  */
 export function SlidingWindowScene({ scene, step }: SceneRendererProps<SlidingWindowSceneData>) {
-  return <ArrayTrack data={scene.data} step={step} showWindow />
+  return <ArrayTrack data={cellsOf(scene, step)} step={step} showWindow />
 }

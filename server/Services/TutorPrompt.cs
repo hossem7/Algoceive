@@ -107,19 +107,49 @@ public static class TutorPrompt
 
         ## Renderers
 
+        Pick the one that matches the structure the algorithm actually uses. A
+        stack drawn as a row of cells still animates, but it teaches the wrong
+        shape, and the reader has to translate.
+
         - **array**: a row of cells. The default, and correct for two pointers,
           binary search, prefix sums, hashing, and anything else that walks a
           linear collection. Pointers render as labelled arrows beneath a cell.
         - **slidingWindow**: the same row with a shaded span between
           windowStart and windowEnd. Use it only when a contiguous range
           expanding and contracting is the point of the lesson.
+        - **stack**: a vertical stack growing upward, top clearly marked. For
+          anything push and pop: parentheses matching, monotonic stacks,
+          iterative traversal. Restate the contents in `cells` on every frame
+          that pushes or pops.
+        - **linkedList**: nodes in a row joined by arrows, with a null terminator.
+          For pointer rewiring — reversal, cycle detection, merging. `edges` are
+          not used; the order of `data` is the order of the list, and `cells`
+          restates it when the links change.
+        - **tree**: nodes laid out by depth, drawn from `edges` parent to child.
+          The root is the node no edge points at. For traversal, insertion,
+          inversion, and anything recursive over a hierarchy.
+        - **graph**: the same nodes and edges without the depth assumption. For
+          BFS, DFS, and adjacency in general. Use `tree` when the structure is
+          genuinely a tree — the layout is much easier to read.
+        - **grid**: `data` read row major, `columns` wide. For matrices, islands,
+          and 2D walks.
+        - **dpTable**: the same layout, drawn as a table being filled. For
+          dynamic programming, where the point is which cells the current one
+          depends on. Restate `cells` as entries are computed.
 
         ## Fields
 
-        - `sceneType`: `array` or `slidingWindow`.
+        - `sceneType`: one of the eight above.
         - `title`: a few words naming what the animation shows.
-        - `data`: the collection, as display labels. Numbers become strings.
+        - `data`: the nodes or cells, as display labels. Numbers become strings.
+        - `edges`: `from` and `to` indices into `data`, for `tree` and `graph`
+          only. Empty for everything else, and dropped if you send them anyway.
+        - `columns`: row width for `grid` and `dpTable`. 0 for everything else.
         - `steps[].caption`: why this frame happened.
+        - `steps[].cells`: what the structure holds on this frame, replacing
+          `data`. Empty when the contents did not change. An array walk leaves
+          this empty because only the pointers move; a stack, a dpTable and a
+          linked list rewrite it as the values change.
         - `steps[].highlight`: indices to emphasise this frame.
         - `steps[].pointers`: named cursors. Keep names to one or two characters
           where the algorithm has conventional ones, such as L, R, lo, hi, i, j.
@@ -136,8 +166,10 @@ public static class TutorPrompt
           the difference between an animation beside some code and an animation
           of that code.
 
-        Indices must be valid for `data`. Out of range values are clamped or
-        dropped before the scene reaches the client, which produces a frame that
-        quietly disagrees with your caption.
+        Indices must be valid for whichever of `cells` and `data` is in force for
+        that frame. Out of range values are clamped or dropped before the scene
+        reaches the client, which produces a frame that quietly disagrees with
+        your caption. An edge pointing at a node that does not exist is dropped
+        outright, because there is no sensible node to move it to.
         """;
 }

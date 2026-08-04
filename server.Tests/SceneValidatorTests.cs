@@ -202,11 +202,13 @@ public class SceneValidatorTests
     {
         // The renderer catalogue grows faster in the prompt than in the client,
         // so a sceneType with no renderer is a real and recoverable outcome.
-        var (ok, scene, notes) = Validate(SceneJson(sceneType: "graph", steps: [StepJson()]));
+        // This used to be "graph", which stopped being a good example of an
+        // unknown type the moment GraphScene landed.
+        var (ok, scene, notes) = Validate(SceneJson(sceneType: "hypercube", steps: [StepJson()]));
 
         Assert.True(ok);
         Assert.Equal("array", scene.SceneType);
-        Assert.Contains(notes, note => note.Contains("Unknown sceneType 'graph'"));
+        Assert.Contains(notes, note => note.Contains("Unknown sceneType 'hypercube'"));
     }
 
     // Highlights are decoration, so a bad one is dropped.
@@ -372,6 +374,159 @@ public class SceneValidatorTests
         Assert.True(notes.Count >= 4, $"Expected a note per repair, got: {string.Join("; ", notes)}");
     }
 
+    // The six renderers added after the first two. Edges and columns are
+    // structure, so they are policed harder than the decorative fields: a scene
+    // that cannot be laid out is worse than one that is laid out plainly.
+
+    [Theory]
+    [InlineData("stack")]
+    [InlineData("linkedList")]
+    [InlineData("tree")]
+    [InlineData("graph")]
+    [InlineData("grid")]
+    [InlineData("dpTable")]
+    public void AcceptsEveryRendererTheClientHas(string sceneType)
+    {
+        var (ok, scene, _) = Validate(SceneJson(sceneType: sceneType, steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Equal(sceneType, scene.SceneType);
+    }
+
+    [Fact]
+    public void KeepsEdgesOnALinkedSceneType()
+    {
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "tree",
+            data: ["a", "b", "c"],
+            edges: [EdgeJson(0, 1), EdgeJson(0, 2, "left")],
+            steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Empty(notes);
+        Assert.Equal([new Edge(0, 1, ""), new Edge(0, 2, "left")], scene.Edges);
+    }
+
+    [Fact]
+    public void DropsEdgesOnASceneTypeThatCannotDrawThem()
+    {
+        // Otherwise a mislabelled scene smuggles in a structure the renderer
+        // has no way to show, and the reader is told about a relationship the
+        // picture never draws.
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "array",
+            edges: [EdgeJson(0, 1)],
+            steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Empty(scene.Edges);
+        Assert.Contains(notes, note => note.Contains("do not draw them"));
+    }
+
+    [Fact]
+    public void DropsAnEdgePointingAtANodeThatDoesNotExist()
+    {
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "graph",
+            data: ["a", "b"],
+            edges: [EdgeJson(0, 1), EdgeJson(0, 9)],
+            steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Single(scene.Edges);
+        Assert.Contains(notes, note => note.Contains("Dropped edge 0->9"));
+    }
+
+    [Fact]
+    public void DropsSelfEdgesAndDuplicates()
+    {
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "graph",
+            data: ["a", "b"],
+            edges: [EdgeJson(0, 0), EdgeJson(0, 1), EdgeJson(0, 1)],
+            steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Equal([new Edge(0, 1, "")], scene.Edges);
+        Assert.Contains(notes, note => note.Contains("self edge"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-2)]
+    [InlineData(99)]
+    public void ClampsAnUnusableColumnCountToASingleRow(int columns)
+    {
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "grid",
+            data: ["a", "b", "c", "d"],
+            columns: columns,
+            steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Equal(4, scene.Columns);
+        Assert.Contains(notes, note => note.Contains("Clamped columns"));
+    }
+
+    [Fact]
+    public void LeavesColumnsAtZeroForANonGridSceneType()
+    {
+        var (ok, scene, _) = Validate(SceneJson(sceneType: "stack", columns: 3, steps: [StepJson()]));
+
+        Assert.True(ok);
+        Assert.Equal(0, scene.Columns);
+    }
+
+    [Fact]
+    public void ValidatesIndicesAgainstTheFramesOwnCells()
+    {
+        // The stack case. On a frame that has pushed twice there are two cells
+        // to point at, whatever the scene declared, and validating against the
+        // scene's data would clamp a perfectly good pointer.
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "stack",
+            data: ["a"],
+            steps: [
+                StepJson(
+                    cells: ["a", "b", "c"],
+                    highlight: [2],
+                    pointers: [PointerJson("top", 2)]),
+            ]));
+
+        Assert.True(ok);
+        Assert.Empty(notes);
+        Assert.Equal(["a", "b", "c"], scene.Steps[0].Cells);
+        Assert.Equal([2], scene.Steps[0].Highlight);
+        Assert.Equal(2, scene.Steps[0].Pointers[0].Index);
+    }
+
+    [Fact]
+    public void FallsBackToSceneDataWhenAFrameStatesNoCells()
+    {
+        var (ok, scene, notes) = Validate(SceneJson(
+            data: ["a", "b", "c"],
+            steps: [StepJson(highlight: [2])]));
+
+        Assert.True(ok);
+        Assert.Empty(scene.Steps[0].Cells);
+        Assert.Equal([2], scene.Steps[0].Highlight);
+        Assert.Empty(notes);
+    }
+
+    [Fact]
+    public void ClampsAgainstAShorterFrameAfterAPop()
+    {
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "stack",
+            data: ["a", "b", "c", "d"],
+            steps: [StepJson(cells: ["a"], highlight: [3], pointers: [PointerJson("top", 3)])]));
+
+        Assert.True(ok);
+        Assert.Empty(scene.Steps[0].Highlight);
+        Assert.Equal(1, scene.Steps[0].Pointers[0].Index);
+        Assert.Contains(notes, note => note.Contains("Dropped highlight index 3"));
+    }
+
     // Fixtures. Anonymous objects rather than the Scene record, so a test can
     // build input the record itself could not hold.
 
@@ -387,6 +542,8 @@ public class SceneValidatorTests
         string sceneType = "array",
         string title = "A scene",
         string[]? data = null,
+        object[]? edges = null,
+        int columns = 0,
         object[]? steps = null) =>
         JsonSerializer.SerializeToNode(
             new
@@ -394,12 +551,15 @@ public class SceneValidatorTests
                 sceneType,
                 title,
                 data = data ?? ["a", "b", "c", "d"],
+                edges = edges ?? [],
+                columns,
                 steps = steps ?? [StepJson()],
             },
             Web)!;
 
     private static object StepJson(
         string caption = "a frame",
+        string[]? cells = null,
         int[]? highlight = null,
         object[]? pointers = null,
         object[]? vars = null,
@@ -409,6 +569,7 @@ public class SceneValidatorTests
         new
         {
             caption,
+            cells = cells ?? [],
             highlight = highlight ?? [],
             pointers = pointers ?? [],
             vars = vars ?? [],
@@ -416,6 +577,8 @@ public class SceneValidatorTests
             windowEnd,
             codeLine,
         };
+
+    private static object EdgeJson(int from, int to, string label = "") => new { from, to, label };
 
     private static object PointerJson(string name, int index) => new { name, index };
 

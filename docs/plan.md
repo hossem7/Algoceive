@@ -76,20 +76,44 @@ the tracer phase cheap to build.
 
 ```jsonc
 {
-  "sceneType": "array",
+  "sceneType": "array",       // one of the eight renderers
   "title": "Two pointers converging",
-  "data": [2, 7, 11, 15],
+  "data": ["2", "7", "11", "15"],
+  "edges": [],                // tree and graph only: {from, to, label} by index
+  "columns": 0,               // grid and dpTable only: row width, read row major
   "steps": [
     {
-      "highlight": [0, 3],
-      "pointers": { "L": 0, "R": 3 },
-      "vars": { "sum": 17 },
       "caption": "sum = 17 > 9, move R left",
+      "cells": [],            // what the structure holds now, or empty for unchanged
+      "highlight": [0, 3],
+      "pointers": [{ "name": "L", "index": 0 }, { "name": "R", "index": 3 }],
+      "vars": [{ "name": "sum", "value": "17" }],
+      "windowStart": -1,
+      "windowEnd": -1,
       "codeLine": 7
     }
   ]
 }
 ```
+
+Three fields carry the six renderers beyond the linear pair, and they were
+added in exactly the shape this section predicted.
+
+`edges` is the flat adjacency list, because structured output does not do
+recursion: a node is an index into `data` and its children are edges out of it.
+Tree layout is derived rather than authored — asking a model to invent
+coordinates is the sort of thing a reader spots instantly.
+
+`columns` turns `data` into a table read row major, which is all `grid` and
+`dpTable` need to differ from a row.
+
+`steps[].cells` is the one that was not obvious. An array's contents are fixed
+and only the annotations move, which is why `data` alone carried the first two
+renderers. A stack pushes and pops, a DP table fills in, and a linked list
+rewires — for those the values *are* the animation, so a frame has to be able
+to state its own. Indices in `highlight`, `pointers` and the window are into
+whichever of the two is in force for that frame, which is why validation is per
+frame rather than per scene.
 
 Each renderer consumes a sceneType specific steps array. Player owns playback
 for all of them. The codeLine field drives a synchronized highlight in the
@@ -249,9 +273,11 @@ screen. Nobody has watched the Player play, scrub and step, or seen the code
 line highlight move through the hint's code block. That is the last Phase 2
 check, and it needs a browser rather than curl.
 
-The other six renderers are also still to come, but the plan was always to get
-one problem looking genuinely good first, and "looking good" is exactly what
-has not been looked at yet.
+The other six renderers have since landed: stack, linkedList, tree, graph, grid
+and dpTable, alongside the schema they needed. Four of the thirteen problems
+had been drawing a stack, a linked list, a tree and a DP table as flat rows of
+cells, because array was the only thing the validator would accept, so those
+were regenerated once their renderers existed.
 
 One correction to the schema section above. It says `codeLine` drives a
 highlight in Monaco. That is right for Phase 4 and wrong for Phase 2: the scene
