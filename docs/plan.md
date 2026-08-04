@@ -244,7 +244,7 @@ exercise every part of the shell. The rest of the Blind 75 is data entry
 against the schema in `content/README.md`, not engineering, and can land at
 any time.
 
-Phase 2, the hint engine. This is the actual point of the project. Build
+Phase 2, the hint engine. Done. This is the actual point of the project. Build
 `/api/hint` with SSE streaming, the cached system prompt, the strict
 `render_scene` tool, and SceneValidator. Build Player, ArrayScene, and
 SlidingWindowScene first, and get one problem looking genuinely good before
@@ -268,10 +268,10 @@ one after it, so the system prefix is byte stable as designed.
 carry no fenced code block and returned 0 throughout; pseudocode and solution
 returned real 1-based lines that track the algorithm through the block.
 
-Still open in this phase: the animation has only been verified as data, not on
-screen. Nobody has watched the Player play, scrub and step, or seen the code
-line highlight move through the hint's code block. That is the last Phase 2
-check, and it needs a browser rather than curl.
+Verified on screen, which was the last check this phase was waiting on and the
+one curl could never do. The Player plays, scrubs and steps, the code line
+highlight tracks through the hint's code block, and the four structural
+renderers draw the shapes they claim to.
 
 The other six renderers have since landed: stack, linkedList, tree, graph, grid
 and dpTable, alongside the schema they needed. Four of the thirteen problems
@@ -287,9 +287,26 @@ the user has written. In this phase the highlight lives in the hint's own code
 block. It moves to Monaco in Phase 4, when the trace is generated from the
 user's buffer and the field finally means a line in it.
 
-Phase 3, real execution. Roslyn compile and the child process runner, the per
-problem harness, pass and fail per test case, and failing test context fed
-into hint requests so Claude can see why the code broke.
+One thing Phase 2 leaves behind deliberately. All eight renderers exist, but no
+committed problem uses `grid` or `graph`, because none of the thirteen is a
+matrix or a graph. Those two are waiting on content rather than the other way
+round, and they are the only part of the visual engine no reader has seen.
+
+Phase 3, real execution. Not started. Roslyn compile and the child process
+runner, the per problem harness, pass and fail per test case, and failing test
+context fed into hint requests so Claude can see why the code broke.
+
+That last item is the reason this phase matters more than "a working judge".
+The authored hints deliberately cannot see your code — that is the trade that
+made them free — so failing test context is what makes the panel personal
+again, and it is worth building before the runner is fully polished.
+
+Two decisions to make before starting. The plan below is blunt that
+`AssemblyLoadContext` is not a security boundary, and its mitigations are
+adequate locally and explicitly not for a deployment. And the Windows Job
+Object is the first platform specific code in the project, which the CI added
+at the end of Phase 2 runs on `ubuntu-latest` — so either the runner grows a
+cross platform path or CI grows a second job.
 
 Phase 4, trace your own code. The syntax rewriter, Tracer, and TraceMapper.
 The animation now shows your algorithm. Add a toggle between your code and the
