@@ -74,12 +74,30 @@ public class SceneValidatorTests
     // Rejection. Only three things earn it, and all three mean an empty frame.
 
     [Fact]
-    public void RejectsASceneWithNoData()
+    public void RejectsASceneWithNoDataAndNoCellsAnywhere()
     {
         var (ok, _, notes) = Validate(SceneJson(data: [], steps: [StepJson()]));
 
         Assert.False(ok);
         Assert.Contains(notes, note => note.Contains("no data"));
+    }
+
+    [Fact]
+    public void AcceptsEmptyDataWhenTheFramesSupplyTheContents()
+    {
+        // A stack starts empty and fills as it goes, so all of its content is
+        // in the steps. Rejecting this was a real bug: every stack scene the
+        // model produced was discarded for having "no data to draw".
+        var (ok, scene, notes) = Validate(SceneJson(
+            sceneType: "stack",
+            data: [],
+            steps: [StepJson(cells: []), StepJson(cells: ["("]), StepJson(cells: ["(", "["])]));
+
+        Assert.True(ok);
+        Assert.Empty(scene.Data);
+        Assert.Equal(3, scene.Steps.Count);
+        Assert.Equal(["(", "["], scene.Steps[2].Cells);
+        Assert.Empty(notes);
     }
 
     [Fact]

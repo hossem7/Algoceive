@@ -97,11 +97,6 @@ public static class SceneValidator
         }
 
         var data = Clamp(raw.Data, MaxData, problems, "data", label => Truncate(label, MaxLabelLength));
-        if (data.Count == 0)
-        {
-            problems.Add("Scene has no data to draw.");
-            return false;
-        }
 
         var steps = new List<Step>();
         foreach (var step in raw.Steps.Take(MaxSteps))
@@ -127,6 +122,16 @@ public static class SceneValidator
         if (steps.Count == 0)
         {
             problems.Add("Scene has no steps to play.");
+            return false;
+        }
+
+        // Empty data is legitimate now that a frame can state its own contents:
+        // a stack scene starts with nothing in it and pushes as it goes, so all
+        // of its content lives in the steps. Only a scene with nothing anywhere
+        // has nothing to draw.
+        if (data.Count == 0 && steps.All(step => step.Cells.Count == 0))
+        {
+            problems.Add("Scene has no data to draw, and no step supplies any.");
             return false;
         }
 

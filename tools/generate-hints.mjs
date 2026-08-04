@@ -24,6 +24,9 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const LEVELS = ['nudge', 'approach', 'pseudocode', 'solution']
+
+/** The floor the tutor prompt states. Below this it is not an animation. */
+const MIN_STEPS = 6
 const API = process.env.ALGOCEIVE_API ?? 'http://localhost:5080'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -105,23 +108,31 @@ async function generate(slug) {
     process.stdout.write(`  ${level.padEnd(11)} `)
 
     /*
-      One retry per level. A response that carries a render_scene call but no
-      text block is rare and, as far as this script can tell, not deterministic
-      — so the cheap fix is to ask again rather than throw away the three levels
-      that already succeeded. A level is all or nothing: a file with a missing
-      hint would fall through to the live path for that one level only, which is
-      a confusing thing to debug later.
+      One retry per level, for prose or a scene that came back unusable. Neither
+      failure looks deterministic, so asking again is cheaper than throwing away
+      the levels that already succeeded.
+
+      A thin scene counts as a failure here even though the server accepts it.
+      That split is deliberate: at runtime a one frame scene beats no scene at
+      all, but this is authoring, and a file committed with a stub animation
+      would be served to every reader forever.
     */
+    const unusable = ({ text, scene }) =>
+      !text.trim() ? 'no prose' : !scene ? 'no scene' : scene.steps.length < MIN_STEPS ? `${scene.steps.length} steps` : null
+
     let attempt = await streamHint(slug, level)
-    if (!attempt.text.trim()) {
-      process.stdout.write('(no prose, retrying) ')
+    let why = unusable(attempt)
+    if (why) {
+      process.stdout.write(`(${why}, retrying) `)
       attempt = await streamHint(slug, level)
+      why = unusable(attempt)
     }
 
     const { text, scene, usage } = attempt
 
+    // Prose alone is still publishable; a level with no text is not.
     if (!text.trim()) throw new Error(`${level} returned no prose twice`)
-    if (!scene) console.warn('(no scene) ')
+    if (why) console.warn(`(${why} after retry) `)
 
     hints.push({ level, text, scene })
     if (usage) {
